@@ -4,6 +4,22 @@ The owner, 2026-11-22: "painting in strokes, like real painting"; "in GOGH we co
 difference: in GOGH there will be no long strokes! All of them drops of 2 cm, as on IMG_3377". The tab: `app/gogh.html`;
 its generator GEN-V, `app/genv.html`; the canon: README, "GOGH: a dab, a dip, nothing after it".
 
+## Hungry dabs: the red GT at C13 (2026-11-28, Saturday evening)
+
+`red-porsche-gt-race-car-2-70x100-4mm-19` on 70 × 100, the 4 mm nib, its DRAG from line 12 (C12) since 17:25, at C13 (Jar 24) by 21:00. The owner: "if a run goes
+on for several hours … the paint in the jar can run out in that time, and such hungry dabs begin to appear" — THE WAND and REPAINT since (README, GOGH 21).
+
+| file | what it shows |
+|---|---|
+| `selected_red.png` | GOGH's screen at 46 %, C13's row chosen, step 10684 of 61326: his pink line round C13's column along the flank, an arrow to it — the place to paint again. |
+| `IMG_3717.jpg` | That place close, circled in pink: C13's dabs short and thin, ragged at the top, the canvas's weave through them, a row of five teeth at the bottom — beside them the full round stones of the column painted before. |
+| `IMG_3713.jpg` | The same from farther: the lone column of thin dashes on the left, the teeth at its foot; the flank's full dabs on the right. |
+| `IMG_3714.jpg` | Emile over the canvas, the red jar at hand, the brush up; the car's front quarter, the yellow and the olive at the left, the greys round it. |
+| `IMG_3715.jpg` | The yellow (C1) and the olive (C4) close: the yellow's fill whole, the olive's dabs round it. |
+| `IMG_3716.jpg` | A wheel's arch: the greys inside, the reds round it, the lower reds with dry pointed tails. |
+
+The photos full size, off the owner's HEIC, the GPS taken out.
+
 ## The photos (FORM-G's crumpled cola, 60 × 80, on canvas, 2026-11-21)
 
 | file | what it shows |
