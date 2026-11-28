@@ -5,6 +5,13 @@ Machine measurements stay in RUBENS: `../Rubens/CALIBRATION.md`.
 
 ## Unreleased
 
+- **GOGH: THE WAND (W) and REPAINT — hungry dabs painted again** (the owner, 2026-11-28, the red GT at C13, `GOGH/selected_red.png`, `GOGH/IMG_3717.jpg`: "the paint in
+  the jar can run out … and such hungry dabs begin to appear. BACK ONE JAR will not help … Nor will a stop and FROM THE BREAK … What is needed is exactly the selection
+  of a certain area, where Emile covers the hungry dabs with normal ones"). The wand: a click on a dab, its colour's patch; a drag, a line round an area; ⇧ adds, ⌥
+  takes away, ⌘Z, Esc; only the dabs painted, read off the journal's dips (`goghplan.js`, `paintedOf`, `wandOf`, `lassoOf`); the screen alone, while a run is on too.
+  REPAINT at a stop: a pause to top the jar up, then those dabs as DRAG lays them (`repaintPic`), gap and run live; its own pass `repaint` in the journal, so FROM THE
+  BREAK still goes on with the DRAG it stopped ("nobody thinks where to close it"). Page only — `rembrandt.py` untouched; F5 when no run is on.
+
 ## v.1.3.0 — 2026-11-25 · Emile: the nib's 4 mm, the background
 
 - **v.1.3.0; the machine's name, Emile** (the owner, 2026-11-25: "an update for the version v.1.3.0 — the CNC drawing machine gets a name. It — rather he — is called

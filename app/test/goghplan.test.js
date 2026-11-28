@@ -502,3 +502,55 @@ test('GEN-V\'s 4 mm, the nib: dabs 6 … 15 mm, every one a stamp, a ½ the head
   assert.deepEqual(ys(100, 88, { top: 1, tip: 2 }), [98.9, 86.1]);
   const xs = tileOf(50, 100, 88, { gap: 0.2 }).map(p => p[0]); assert.ok(Math.abs(Math.max(...xs) - Math.min(...xs) - NIB.wide) < 1e-9);
 });
+
+// THE WAND and REPAINT (the owner, 2026-11-28: "I select an area in a certain colour, Emile paints it again exactly there, not all 10 metres")
+test('the journal\'s dips: a DRAG\'s row r its r-th dab from its line on, the cell checked; REPAINT\'s own, a frame\'s and those before the 💎 not read', async () => {
+  const { paintedOf, legKey } = await import('../src/goghplan.js');
+  const leg = (x, t) => [x, t, t - 12];
+  const pic = { id: 'p', w: 100, h: 100, pitch: 4, kind: 'dabs', jars: [
+    { id: 'a', name: 'C1', hex: '#EEEEEE', coats: 1, cells: [{ n: 1, legs: [leg(10, 90), leg(10, 78)] }, { n: 2, legs: [leg(14, 90)] }] },
+    { id: 'b', name: 'C2', hex: '#222222', coats: 1, cells: [{ n: 1, legs: [leg(30, 90)] }, { n: 2, legs: [leg(34, 90), leg(34, 78)] }] }] };
+  const J = o => JSON.stringify(o), start = (o = {}) => J({ at: '2026-11-28 17:00:00', event: 'start', tab: 'gogh', pass: 'drag', settings: { pic: 'p' }, ...o }), dip = (row, cell, colour) => J({ at: '2026-11-28 17:01:00', event: 'dip', by: 'plan', row, cell, colour });
+  const text = [
+    start({ at: '2026-11-27 10:00:00' }), dip(1, 1, 'C1'),                            // before the 💎
+    start(), dip(1, 1, 'C1'), dip(2, 1, 'C1'), dip(3, 2, 'C1'), J({ event: 'stopped' }),
+    start({ from: 1 }), dip(1, 1, 'C2'), dip(2, 9, 'C2'),                             // a cell that does not match: not read
+    start({ pass: 'repaint' }), dip(1, 1, 'C2'), dip(2, 2, 'C2'),
+    start({ frame: { x0: 0, y0: 0, x1: 50, y1: 50 } }), dip(1, 1, 'C1'),
+    start({ settings: { pic: 'other' } }), dip(3, 2, 'C2'),
+    'not json'].join('\n');
+  const P = paintedOf(text, pic, { since: '2026-11-28 00:00:00' });
+  assert.deepEqual([...P.by.keys()], ['a', 'b']);
+  assert.deepEqual([...P.by.get('a')].sort(), [leg(10, 90), leg(10, 78), leg(14, 90)].map(legKey).sort());
+  assert.deepEqual([...P.by.get('b')], [legKey(leg(30, 90))]);
+  assert.equal(P.runs, 2); assert.equal(P.read, 4);
+  assert.equal(paintedOf(text, pic).by.get('a').size, 3, 'no 💎: every run of the picture');
+  assert.equal(paintedOf('', pic).by.size, 0);
+});
+test('the wand: a click\'s patch is its colour\'s dabs touching, in the column or the next; a lasso its dabs whose middle is inside', async () => {
+  const { wandOf, lassoOf, legKey } = await import('../src/goghplan.js');
+  const legs = [[10, 100, 88], [10, 88, 76], [14, 94, 82], [18, 60, 48], [10, 60, 48], [30, 100, 88]];
+  const keys = r => r.map(legKey).sort();
+  assert.deepEqual(keys(wandOf(legs, legs[0], { pitch: 4 })), keys(legs.slice(0, 3)), 'end to end in its column, beside it in the next');
+  assert.deepEqual(keys(wandOf(legs, legs[4], { pitch: 4 })), keys([legs[4]]), '16 mm below: not touching; two columns off: not touching');
+  assert.deepEqual(wandOf(legs, [99, 9, 1], { pitch: 4 }), [], 'a dab not among them: nothing');
+  const box = [[8, 102], [16, 102], [16, 80], [8, 80]];
+  assert.deepEqual(keys(lassoOf(legs, box)), keys([legs[0], legs[1], legs[2]]), 'middles 94, 82, 88 inside');
+  assert.deepEqual(lassoOf(legs, box.slice(0, 2)), []);
+});
+test('REPAINT\'s picture: the one line, the selected dabs alone in their cells, numbered again; the run a dip a dab and as many rows', async () => {
+  const { repaintPic, legKey } = await import('../src/goghplan.js'), { seqOf } = await import('../src/formgplan.js');
+  const pic = { id: 'p', w: 100, h: 100, pitch: 4, nib: true, kind: 'dabs', dab: { seed: 7.5, seedJ3: 2 }, frame: { x0: 0, y0: 0, x1: 10, y1: 10 }, jars: [
+    { id: 'a', name: 'C1', hex: '#EEEEEE', coats: 1, cells: [{ n: 1, legs: [[10, 90, 78], [10, 78, 66]] }, { n: 2, legs: [[14, 90, 78]] }, { n: 3, legs: [[18, 90, 78]] }] },
+    { id: 'a-2', name: 'C1', hex: '#EEEEEE', coats: 1, of: 'a', late: true, cells: [{ n: 1, legs: [[22, 90, 84]] }] }] };
+  const rp = repaintPic(pic, 'a', [legKey([10, 78, 66]), legKey([18, 90, 78]), legKey([22, 90, 84])]);
+  assert.equal(rp.frame, undefined, 'the whole picture, no frame');
+  assert.deepEqual(rp.jars.map(j => j.id), ['a']); assert.deepEqual(rp.jars[0].cells, [{ n: 1, legs: [[10, 78, 66]] }, { n: 2, legs: [[18, 90, 78]] }]);
+  assert.deepEqual(rp.repaint, { line: 'a', dabs: 2 }); assert.deepEqual(seqOf(rp).map(j => j.layer), [1]);
+  assert.deepEqual(repaintPic(pic, 'a-2', new Set([legKey([22, 90, 84])])).jars[0].cells, [{ n: 1, legs: [[22, 90, 84]] }], 'a Layer 2 line by its own id');
+  assert.equal(repaintPic(pic, 'a', []), null); assert.equal(repaintPic(pic, 'zz', [legKey([10, 90, 78])]), null);
+  const P = passesV(rp, { gap: 0.2, run: 0 }), runs = dabRunsOf(P);
+  assert.equal(runs.length, 2); assert.ok(runs.every(r => r.dip && !r.beyond));
+  const R = rowsOf(rp, P, R3.every, FORMG.lap, false, { slack: R3.slack, j3: R3.j3, brush: dabRunsOf });
+  assert.equal(R.info.length, 2, 'a row a dab: the journal reads its dips so too');
+});

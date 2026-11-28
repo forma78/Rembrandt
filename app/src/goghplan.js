@@ -380,3 +380,78 @@ export function cardOfSketch(sk, shelf = [], o = {}) {
 }
 // a card's id off the picture's name: "orange-bear-details 2" on 20 × 20, the 2 mm, 14 colours → orange-bear-details-2-20x20-2mm-14 (rembrandt.py makes it free)
 export const idOfSketch = (name, format, pitch, k) => `${String(name).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'gen-v'}-${format}-${pitch}mm-${k}`.replace(/--+/g, '-');
+
+// ---------- THE WAND and REPAINT: hungry dabs painted again (2026-11-28) ----------
+// The owner, 2026-11-28, Saturday evening, the red GT on 70 × 100 at C13 (GOGH/selected_red.png, his pink line round C13's dabs along the flank; GOGH/IMG_3717.jpg,
+// those dabs short, thin, ragged at the top, the weave through them — "hungry dabs", my word, "an excellent formulation"): "if a run goes on for several hours —
+// we have 2 metres, and 3, and 10 (the black) — the paint in the jar can run out in that time, and such hungry dabs begin to appear. BACK ONE JAR will not help:
+// too long to wait, the picture would spoil. Nor will a stop and FROM THE BREAK: that is not our case, there was no break of the link. What is needed is
+// exactly the selection of a certain area, where Emile covers the hungry dabs with normal ones … I select an area in a certain colour, Emile paints it again
+// exactly there, not all 10 metres." Of REPAINT at a stop alone, the main run going on after it by FROM THE BREAK: "you caught the thought right and picked up
+// what to do after. As in crypto: everyone knows how to enter a deal and open a position, but nobody thinks where to close it."
+//
+// The dabs painted, by the journal (rembrandt.py's runs.jsonl, `_dip_note`): every dip its run's row and the cell it is in. In GOGH a row is a dab on a dip of
+// its own, so a DRAG of the picture from line `from` is dabRunsOf(passesV(pic).slice(from)), its row r that list's r-th dab; a dip whose row lands on a dab of
+// the cell the journal names is that dab painted (every dip of the red GT's nine runs so, 2026-11-28). Read: GOGH's DRAG runs of this picture after `since` (its
+// last 💎: a canvas finished, the next one bare), not those in a frame (F: its cells counted by the frame), nor REPAINT's own (pass 'repaint').
+// → { by: Map(line id → Set(legKey of the card's dab)), runs, dips, read }
+export function paintedOf(text, pic, o = {}) {
+  const passes = passesV(pic), runsFrom = new Map(), by = new Map(), tab = o.tab ?? 'gogh';
+  const runsOf = from => runsFrom.get(from) ?? runsFrom.set(from, dabRunsOf(passes.slice(from))).get(from);
+  let run = null, runs = 0, dips = 0, read = 0;
+  for (const l of String(text ?? '').split('\n')) {
+    const start = /"event": ?"start"/.test(l);                                         // rembrandt.py's json, or any
+    if (!start && !(run && /"event": ?"dip"/.test(l))) continue;
+    let q; try { q = JSON.parse(l); } catch { continue; }
+    if (start) {
+      const from = Number.isInteger(q.from) ? q.from : 0;
+      run = q.tab === tab && q.pass === 'drag' && q.settings?.pic === pic.id && !q.frame && !(o.since && String(q.at) <= o.since) && from < passes.length ? { from, list: runsOf(from) } : null;
+      if (run) runs++;
+      continue;
+    }
+    dips++;
+    const r = run.list[q.row - 1];
+    if (!r?.own || r.num !== q.cell) continue;
+    const id = passes[run.from + r.pass].pencil;
+    if (!by.has(id)) by.set(id, new Set());
+    by.get(id).add(legKey(r.own)); read++;
+  }
+  return { by, runs, dips, read };
+}
+// THE WAND's click, a patch as Photoshop's contiguous: the dab clicked and every dab of the same colour touching it, on and on — in its column end to end, or in
+// the next column beside it — of `legs`, the dabs it may take (the painted ones). `tol`: the gap still touching, mm (est.)
+export const WAND = { tol: 1.5 };
+export function wandOf(legs, seed, o = {}) {
+  const pitch = o.pitch ?? NIB_MM, tol = o.tol ?? WAND.tol, col = l => Math.round(l[0] / pitch), lo = l => Math.min(l[1], l[2]), hi = l => Math.max(l[1], l[2]);
+  const cols = new Map();
+  for (const l of legs) { const k = col(l); if (!cols.has(k)) cols.set(k, []); cols.get(k).push(l); }
+  const key = legKey(seed), start = legs.find(l => legKey(l) === key);
+  if (!start) return [];
+  const seen = new Set([key]), out = [start], todo = [start];
+  while (todo.length) {
+    const a = todo.pop(), k = col(a);
+    for (const c of [k - 1, k, k + 1]) for (const b of cols.get(c) ?? []) {
+      const kb = legKey(b);
+      if (seen.has(kb) || Math.abs(b[0] - a[0]) > pitch * 1.5 + 1e-6) continue;
+      if (Math.max(lo(a), lo(b)) - Math.min(hi(a), hi(b)) > tol) continue;           // the gap between their spans, along the column
+      seen.add(kb); out.push(b); todo.push(b);
+    }
+  }
+  return out;
+}
+// THE WAND's drag, a lasso: the dabs of `legs` whose middle lies inside the line drawn round them (mm, the canvas's own)
+export function lassoOf(legs, poly) {
+  if (!poly || poly.length < 3) return [];
+  const inside = (x, y) => { let on = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) on = !on; } return on; };
+  return legs.filter(l => inside(l[0], (l[1] + l[2]) / 2));
+}
+// REPAINT's picture: the line `line` of `pic` (seqOf's id) alone, its cells only the dabs `keys` names (legKey), in their own order, numbered again — every dab
+// as the card has it, so passesV, the sliders and the run make it as DRAG would, there and nowhere else. null when none of them is in it
+export function repaintPic(pic, line, keys) {
+  const want = keys instanceof Set ? keys : new Set(keys), s = seqOf(pic).find(j => j.id === line), own = s && pic.jars.find(j => j.id === (s.jar ?? s.id));
+  if (!own) return null;
+  const cells = own.cells.map(c => ({ ...c, legs: c.legs.filter(l => want.has(legKey(l))) })).filter(c => c.legs.length).map((c, i) => ({ ...c, n: i + 1 }));
+  if (!cells.length) return null;
+  const { frame, ...rest } = pic;
+  return { ...rest, jars: [{ ...own, coats: 1, cells }], repaint: { line, dabs: cells.reduce((a, c) => a + c.legs.length, 0) } };
+}

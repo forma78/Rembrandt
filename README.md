@@ -658,6 +658,24 @@ strokes! All of them drops of 2 cm, as on IMG_3377".
     10 … 120 mm (40 at first); ⌘Z; + ADD COLOR's jar for the background alone too. A line of its own, `g<n>` (`ground`, `of` its jar), layer 0: run first, a pause
     to dry, the figure over it; MARKS none then (the paper would lie on it). Saved by `rembrandt.py`'s POST `/gogh/card` (`gogh_card_edit`: the figure's dabs checked
     as before, a background's free). `goghplan.js`, `groundOf`; `formg.js`, `groundDown`, `groundAt`, `groundUp`.
+21. **THE WAND, W, and REPAINT — hungry dabs** (the owner, 2026-11-28, the red GT on 70 × 100 at C13, `GOGH/selected_red.png`, his pink line round the dabs along the
+    flank, `GOGH/IMG_3717.jpg`: "if a run goes on for several hours — we have 2 metres, and 3, and 10 (the black) — the paint in the jar can run out in that time, and such
+    hungry dabs begin to appear. BACK ONE JAR will not help — too long to wait and the picture would spoil. Nor will a stop and FROM THE BREAK: that is not our case,
+    there was no break of the link. What is needed is exactly the selection of a certain area, where Emile covers the hungry dabs with normal ones … I select an area in a
+    certain colour, Emile paints it again exactly there, not all 10 metres"):
+    - **the wand, the fourth tool**: a click on a dab, its colour's patch round it (Photoshop's contiguous: its dabs touching, end to end in a column or beside it in the
+      next); a drag, a line drawn round an area, the colour's dabs whose middle is in it — the selection's colour, else THE JARS' row, else the dab the line starts on;
+      ⇧ adds, ⌥ takes away, ⌘Z a step back, Esc clears; outlined in his marker's magenta, steady; one colour at a time;
+    - **only the dabs painted**, by the journal: every dip writes its run's row and cell, and a GOGH row is a dab, so a DRAG from line `from` is
+      `dabRunsOf(passesV(pic).slice(from))`, its row r that list's r-th dab, the cell checked (the red GT's nine runs, 5017 dips, every one so); GOGH's DRAG runs of
+      the picture since its last 💎, none in a frame; the colour's dabs not reached yet veiled while the wand is on — the run lays them anyway;
+    - **the screen alone**: the card never touched, so it works while a run is on; kept in this browser (`rembrandt.gogh.sel.v01`), out of the page's settings, which
+      go into the journal with every run;
+    - **REPAINT, at a stop** (the owner: "yes, all is right"): the question — the colour, its jar, the dabs, the time est. — then the run: the arm straight, a **pause to
+      top the jar up**, then every dab selected as DRAG lays it, a dip of its own, the sliders as they are, gap and run live by `/run/swap`; its own pass in the journal,
+      **`repaint`**, so DRAG's ⤵ FROM THE BREAK still finds the run it stopped and goes on with it after (the owner: "as in crypto: everyone knows how to enter a deal and
+      open a position, but nobody thinks where to close it"), its sliders that run's; the 💎's passport counts DRAG's dabs alone.
+    `goghplan.js`, `paintedOf`, `wandOf`, `lassoOf`, `repaintPic`; `formg.js`, `wandDown`, `wandUp`, `repaintRun`. The page alone: `rembrandt.py` untouched.
 
 `src/goghplan.js` (`dabsOf`, `sketchV`, `dabLeg`, `passesV`, `dabRunsOf`, `DAB_UI`, `DAB_BRUSH`, `dabOf`, `fitV`, `dabOnScreen`, `GENV_FORMATS`, `fieldV`, `cardOfSketch`, `idOfSketch`); GOGH's
 page FORM-G's (`formg.js`, `data-tab="gogh"`), GEN-V its generator, as GEN-F FORM-G's.

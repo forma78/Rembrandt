@@ -2,7 +2,7 @@
 // copied here so that OPM-N stays as it was; no form to draw, no palette to choose, the brush fixed (the owner, 2026-11-06).
 import { STROKE_DROPS, FORMG, FORMG_LIB, OPMG_LIB, PRESS_OK, pointsOf, seqOf, passesOf, rowsOf, brushRuns, placeRange, framedPic, cleanFrame, R3, contourOf, PEN, MARKS, stripsOf, marksOf, withMarks, myJarsOf, withJars, CLASSIC, JAR_NAME } from './formgplan.js';
 import { deltaE } from './canon.js';
-import { GOGH_LIB, passesV, dabRunsOf, DAB_UI, dabOf, dabGapOf, dabRunOf, dabWideOf, dabOnScreen, dropOf, dropTopOf, dropTipOf, DROP, tileOf, groundOf, groundD, GROUND, legKey, cellsOf, paintsOf } from './goghplan.js';
+import { GOGH_LIB, passesV, dabRunsOf, DAB_UI, dabOf, dabGapOf, dabRunOf, dabWideOf, dabOnScreen, dropOf, dropTopOf, dropTipOf, DROP, tileOf, groundOf, groundD, GROUND, legKey, cellsOf, paintsOf, paintedOf, wandOf, lassoOf, repaintPic } from './goghplan.js';
 import { plotRun, DEFAULTS, homeBlocks, ELBOW_HOVER, ELBOW_UP, TAIL_MIN, handDip, landingCheck, handDipS } from './strokes.js';
 import { reach } from './machine.js';
 import { wipeBlocks, WIPE_NEW, machinePiece } from './inkaplan.js';
@@ -31,6 +31,7 @@ const PRESS_MIN = -4, PRESS_MAX = 8, GESSO = '#FBFAF7';   // GESSO: the canvas, 
 const TRAVEL = 100;   // the carriage's travel with the brush up, mm/s: see where S is read
 const fmt = (v, d = 1) => Number(v).toFixed(d), sgn = v => `${v >= 0 ? '+' : '−'}${fmt(Math.abs(v), 1)}°`, esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const hm = t => { const m = Math.round((t || 0) / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`; };
+const hms = t => (t || 0) < 59.5 ? `${Math.round(t || 0)} s` : hm(t);   // REPAINT's few dabs: seconds
 const S = { pic: LIBRARY[0], view: 'picture', speed: 25, penSpeed: PEN.speed, dipEvery: CANON_RUN ? FORMG.every : R3.every, dipLap: FORMG.lap, over: FORMG.over, wipe: WIPE_NEW, press: 0, travel: TRAVEL, tail: 3, place: {}, frames: {} };
 const nums = o => ({ ...(Number.isFinite(o.pspeed) ? { speed: o.pspeed } : {}), ...(Number.isFinite(o.dipEvery) ? { dipEvery: o.dipEvery } : {}), ...(Number.isFinite(o.dipLap) ? { dipLap: o.dipLap } : {}), ...(Number.isFinite(o.idleOver) ? { over: o.idleOver } : {}), ...(Number.isFinite(o.wipe) ? { wipe: o.wipe } : {}), ...(Number.isFinite(o.brushPress) ? { press: o.brushPress } : {}), ...(Number.isFinite(o.travel) ? { travel: o.travel } : {}), ...(Number.isFinite(o.tail) ? { tail: o.tail } : {}) });
 try {                                                                                 // a first visit: the brush as it is tuned on OPM-N
@@ -64,6 +65,13 @@ const dropNow = () => PIC?.drop ? { top: S.dropTop, tip: S.dropTip } : { top: 0,
 // a brush's own in this browser first, else the picture's look as GEN-V approved it (genvpic.py's `look`, 2026-11-22: the bear's width 2.3), else the brush's
 const dabWide = () => dabWideOf(S.dabWide?.[PIC?.pitch] ?? PIC?.look?.wide, PIC?.pitch), dabGap = () => dabGapOf(S.dabGaps?.[PIC?.pitch] ?? PIC?.look?.gap, PIC?.pitch);
 S.frames = Object.fromEntries(Object.entries(S.frames ?? {}).map(([k, f]) => [k, cleanFrame(f)]).filter(([, f]) => f));
+// THE WAND's selection (2026-11-28; its tool and REPAINT below): one colour's dabs, { pic, line, keys: Set(legKey) }, this browser's — out of S, which goes
+// into the journal with every run; REPAINT's own run's selection kept beside it, `run`, so a page opened during it finds its plan again
+const SEL_KEY = 'rembrandt.gogh.sel.v01', SEL_LINE = '#E83CF0';   // his marker's magenta (GOGH/selected_red.png)
+const selStore = () => { try { const v = JSON.parse(localStorage.getItem(SEL_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
+const selOf = s => s?.pic && s.line && Array.isArray(s.keys) ? { pic: s.pic, line: s.line, keys: new Set(s.keys) } : null;
+let SEL = DABS && !VIEW ? selOf(selStore().sel) : null, lasso = null, PAINTED = null, paintedAt = 0, paintedBusy = null;
+const SEL_UNDO = [];
 
 // ---------- the library ----------
 const LIB = {}, IMG = {};
@@ -250,6 +258,44 @@ $('#btnDrag').onclick = async () => {
     logOf({ pass: 'drag', ...(pressOk() ? { pressed_bottom_mm: Math.round(pressOk() * 10) / 10 } : {}), settings: setNow(), cup: dipCup(), travel: S.travel, remote: remoteRows(R, from), from, full: R.blocks.length, ...(from ? { from_colour: jarOf(R.passes[0].pencil)?.name ?? R.passes[0].pencil } : {}), estimate_s: Math.round(R.seconds) }));
 };
 
+// ---------- REPAINT: the wand's dabs painted again, at a stop (2026-11-28; goghplan.js, repaintPic) ----------
+// One colour's dabs the wand (W) selected, painted again as DRAG paints them — the sliders as they are, every dab a dip of its own, there and nowhere else —
+// after a pause at the start, the arm straight, to top the jar up. Its own pass in the journal, 'repaint', so FROM THE BREAK still finds the DRAG it stopped
+// and goes on with it after (the owner, 2026-11-28: "everyone knows how to enter a deal and open a position, but nobody thinks where to close it")
+function repaintRun(rp) {
+  if (!rp) return EMPTY;
+  const passes = passesV(rp, { gap: dabGap(), run: S.dabRun });
+  if (!passes.length) return EMPTY;
+  const R = rowsOf(rp, passes, S.dipEvery, S.dipLap, CANON_RUN, { ...R3RUN });
+  const r = plotRun({ ...runOpts(R.ps.length), press: S.press, noDipUnder: 0 }, R.groups.map(g => ({ key: 'DRAG', ps: g.map(i => R.ps[i]), why: null })));
+  const blocks = wipeBlocks(r.blocks, S.wipe), at = blocks.findIndex(b => b.kind === 'move'), name = jarOf(passes[0].pencil)?.name ?? passes[0].pencil;
+  blocks.splice(at < 0 ? blocks.length : at, 0, { kind: 'pause', why: `REPAINT: ${name} topped up in the cup? Then Continue`, row: 0 });   // the arm straight — the elbow up, the shoulder at 0, the wrist 0 — the carriage not moved yet
+  return { ...r, blocks, rows: R.info, lifts: R.lifts, mm: passes.reduce((a, q) => a + q.mm, 0), passes, dabs: rp.repaint.dabs };
+}
+$('#btnRepaint')?.addEventListener('click', async () => {
+  await loadInk();
+  if (!PIC) return;
+  if (lastSt && LIVE.includes(lastSt.state)) return warn('REPAINT: a run is on — STOP it first.');
+  if (S.frames[S.pic]) return warn('REPAINT: the whole picture only — take the frame away (F).');
+  await paintedLoad(true);                                                            // the journal as it is now
+  const sel = selNow(), p = sel && paintedSet(sel.line), keys = sel && (p ? new Set([...sel.keys].filter(k => p.has(k))) : sel.keys);
+  if (!keys?.size) return warn('REPAINT: nothing selected — the wand (W) first.');
+  const rp = repaintPic(PIC, sel.line, keys);
+  if (!rp) return warn('REPAINT: the selected dabs are not in this picture any more.');
+  const R = repaintRun(rp);
+  if (R.fault) return warn(`Not run: the plan is wrong — ${R.fault}.`);
+  if (walls(R)) return warn(walls(R));
+  if (cupProblem(cup())) return warn(`REPAINT dips in ${cupName()}: ${cupProblem(cup())}`);
+  if (!await askDraw(R.passes, '', { repaint: { dabs: R.dabs, seconds: R.seconds } })) return;
+  const j = jarOf(sel.line), list = [...keys];
+  selKeep({ run: { pic: S.pic, line: sel.line, keys: list } });
+  RUN_PRESS = S.press; save(); showKeys(); kick();
+  await start('repaint', R.blocks, { seconds: R.seconds, rows: R.rows, passes: R.passes.map(q => q.pencil), from: 0, plan: R.passes },
+    logOf({ pass: 'repaint', settings: setNow(), cup: dipCup(), travel: S.travel, full: R.blocks.length, estimate_s: Math.round(R.seconds),
+      remote: { colours: [{ name: j?.name ?? sel.line, hex: j?.hex ?? '#7F7F7F', code: j?.code || '', cells: R.passes[0].cells, n: 1, of: 1 }], rows: R.rows.map(q => ({ c: q.pass, cells: q.cells ?? [] })) },
+      repaint: { line: sel.line, name: j?.name ?? sel.line, dabs: R.dabs, keys: list } }));
+});
+
 // ---------- FROM THE BREAK ----------
 // The owner, 2026-11-17, Mickey at 54 %: the camera on the elbow knocked while filming, its bracket held the elbow at +29°, the cup at hand's guard stopped the run
 // over the jar, the ears not painted; "we cannot start again, the thick black paint will change the texture. We have the journal: can you find by the coordinates
@@ -388,7 +434,7 @@ function askDraw(passes, text, o = {}) {
   const box = $('#drawAsk');
   const show = (passes, text) => {
     $('#drawAskText').textContent = text; $('#drawAskText').style.display = text ? '' : 'none';
-    $('#drawGo').textContent = o.pen ? '✎ DRAW BW' : '▶ DRAG';
+    $('#drawGo').textContent = o.pen ? '✎ DRAW BW' : o.repaint ? '⟲ REPAINT' : '▶ DRAG';
     $('#drawAskList').style.display = o.pen ? 'none' : '';                         // the class's display wins over hidden
     if (o.pen) {                                                                      // DRAW BW: the pen, no jar
       $('#drawAskTitle').textContent = `DRAW BW ${NAME} · ${PIC.title} · the contour in one pen`;
@@ -397,6 +443,12 @@ function askDraw(passes, text, o = {}) {
       return;
     }
     const first = jarOf(passes[0].pencil);
+    if (o.repaint) {                                                                  // REPAINT: one colour, its dabs selected, the jar topped up (2026-11-28)
+      $('#drawAskTitle').textContent = `REPAINT ${NAME} · ${PIC.title} · ${first.name} · ${o.repaint.dabs} dab${o.repaint.dabs === 1 ? '' : 's'} · ≈ ${hms(o.repaint.seconds)} (est.)`;
+      $('#drawAskFirst').innerHTML = `<i class="sw" style="background:${first.hex}"></i><span class="pt"><span class="k">In the cup, topped up</span><b>${esc(first.name)}</b><span>${esc(first.code || '')}</span></span>`;
+      $('#drawAskList').innerHTML = runRows(passes);
+      return;
+    }
     $('#drawAskTitle').textContent = `DRAG ${NAME} · ${PIC.title} · ${passes.length} line${passes.length === 1 ? '' : 's'} of the list`;
     $('#drawAskFirst').innerHTML = `<i class="sw" style="background:${first.hex}"></i><span class="pt"><span class="k">In the cup first</span><b>${esc(first.name)}</b><span>${esc(first.code || '')}</span></span>`;
     $('#drawAskList').innerHTML = runRows(passes);
@@ -656,11 +708,11 @@ function setDab(k, v) {
 // (swap_refuses); the dab painting now as it was sent, the next one on the new
 let swapT = null;
 function swapLive(k) {
-  if (!DABS || VIEW || RUN_KEY !== 'drag' || !RUN_INFO || S.pic !== S.runPic) return false;
+  if (!DABS || VIEW || !['drag', 'repaint'].includes(RUN_KEY) || !RUN_INFO || S.pic !== S.runPic) return false;
   clearTimeout(swapT);
   swapT = setTimeout(async () => {
-    const what = k === 'gap' ? `Gap ${DAB_SAY.gap(dabGap())}` : `Run ${DAB_SAY.run(S.dabRun)}`;
-    const R = paintRun(RUN_INFO.from ?? 0), C = RUN_INFO.cut ? cutOf(R, RUN_INFO.cut.k) : null, B = C ? C.blocks : R.blocks;
+    const what = k === 'gap' ? `Gap ${DAB_SAY.gap(dabGap())}` : `Run ${DAB_SAY.run(S.dabRun)}`, q0 = RUN_KEY === 'repaint' ? selOf(selStore().run) : null;   // REPAINT's: its own selection again (2026-11-28)
+    const R = q0 ? repaintRun(repaintPic(PIC, q0.line, q0.keys)) : paintRun(RUN_INFO.from ?? 0), C = !q0 && RUN_INFO.cut ? cutOf(R, RUN_INFO.cut.k) : null, B = C ? C.blocks : R.blocks;
     if (!lastSt || !LIVE.includes(lastSt.state)) return;
     if (B.length !== lastSt.blocks) return warn(`${what}: not live — the plan here is not the one that runs (${B.length} steps, ${lastSt.blocks} there); from the next DRAG.`);
     try {
@@ -668,7 +720,7 @@ function swapLive(k) {
       if (r.status === 404) return warn(`${what}: not live — restart rembrandt.py (it learnt /run/swap on 2026-11-22); from the next DRAG.`);
       const q = await r.json().catch(() => null);
       if (!r.ok || !q?.ok) return warn(`${what}: not live — ${esc(q?.message ?? r.status)}; from the next DRAG.`);
-      RUN = B; if (C) RUN_INFO = { ...RUN_INFO, cut: C, full: R.blocks };
+      RUN = B; if (C) RUN_INFO = { ...RUN_INFO, cut: C, full: R.blocks }; if (q0) RUN_INFO = { ...RUN_INFO, plan: R.passes };
       warnAt = Date.now(); $('#runState').innerHTML = `${what}: live, from the next dab (step ${q.from}).`;
     } catch { warn('start rembrandt.py'); }
   }, 300);
@@ -705,7 +757,7 @@ function drawLegs(c, passes, dim = 1) {
   c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = Math.max(0.5, PIC.pitch * K * 0.92);
   for (const P of passes) {
     const j = jarOf(P.pencil);
-    c.strokeStyle = j.hex; c.globalAlpha = dim * (!only || only === P.pencil ? 1 : 0.07);
+    const f = focusLine(); c.strokeStyle = j.hex; c.globalAlpha = dim * (!f || f === P.pencil ? 1 : 0.07);
     for (const q of P.byCell) { legsPath(c, q); c.stroke(); }
   }
   c.globalAlpha = 1;
@@ -723,7 +775,7 @@ const drawDabs = c => drawDrops(c, false);
 // and tip too (the screen's alone)
 const DROP_W = DROP.wide, DROP_LINE = '#EC4899', DROP_FILL = '#FCD6EB', MASTER_HAIR = 'rgba(214,158,0,.55)', MASTER_BLUE = '#2563EB';
 const ownLegs = P => { const j = jarOf(P.pencil), own = PIC.jars.find(q => q.id === (j.jar ?? j.id)) ?? j; return own.cells.flatMap(q => q.legs); };
-const veil = P => !only || tool === 'ground' || only === P.pencil ? 1 : 0.15;   // the background's brush: the figure seen whole, whatever the jar chosen
+const veil = P => { const f = focusLine(); return !f || tool === 'ground' || f === P.pencil ? 1 : 0.15; };   // the background's brush: the figure seen whole, whatever the jar chosen; the wand: its selection's colour
 function masterPath(legs) {                                                           // mm, the canvas's own, up
   const w = dabWide(), r = w / 2, path = new Path2D();
   for (const [x, a, b] of legs) { const [t, u] = dabOnScreen(Math.max(a, b), Math.min(a, b), dabGap(), w); path.moveTo(x + r, t); path.arc(x, t, r, 0, Math.PI); path.lineTo(x - r, u); path.arc(x, u, r, Math.PI, 2 * Math.PI); path.closePath(); }
@@ -802,6 +854,7 @@ function draw() {
   } else if (S.view === 'contour') drawContour(g);
   else if (DABS && PIC.drop && S.view === 'drag') drawMasters(g);
   else drawLegs(g, plan());
+  drawSel(g);
   drawMarks(g);
   if (SHOW_PTS) drawPoints(g);
   // F, the frame, as OPM-W's, its size by it, the picture round it veiled; the one being dragged while it is. Solid, not dashed: the walls' line here is dashed
@@ -882,6 +935,7 @@ function setFrame(F, said) {
   if (said) $('#hint').textContent = said;
 }
 cv.addEventListener('pointerdown', e => {
+  if (tool === 'wand' && PIC) return wandDown(e);
   if (tool === 'brush' && PIC) return brushDown(e);
   if (tool === 'ground' && PIC) return groundDown(e);
   if (frameOn && PIC) { const p = toMm(e), F = S.frames[S.pic] ?? null; fgrab = { a: p, f0: F, move: inFrame(F, p), moved: false, f: F }; cv.setPointerCapture(e.pointerId); return; }
@@ -889,6 +943,7 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('pointermove', e => {
   ringAt(e);
+  if (lasso) return wandMove(e);
   if (stroke?.ground) return groundAt(e);
   if (stroke) return brushAt(e);
   if (fgrab) {
@@ -902,6 +957,7 @@ cv.addEventListener('pointermove', e => {
   if (dragFrom) { OX = dragFrom[2] + e.clientX - dragFrom[0]; OY = dragFrom[3] + e.clientY - dragFrom[1]; kick(); }
 });
 cv.addEventListener('pointerup', () => {
+  if (lasso) return wandUp();
   if (stroke?.ground) return groundUp();
   if (stroke) { const k = stroke; stroke = null; if (k.moved) cardSave(); else UNDO.pop(); return; }
   dragFrom = null; cv.classList.remove('drag');
@@ -924,13 +980,15 @@ addEventListener('keydown', e => {
 const BRUSH_R = 1.5;   // mm (est.)
 let tool = 'hand', stroke = null;
 const UNDO = [], gTools = $('#gTools');
-function setTool(t) { tool = DABS && gTools && (t === 'brush' || t === 'ground') ? t : 'hand'; gTools?.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === tool)); cv.classList.toggle('brush', tool !== 'hand'); groundShow(); kick(); }
+function setTool(t) { tool = DABS && gTools && (t === 'brush' || t === 'ground' || (t === 'wand' && !VIEW)) ? t : 'hand'; if (tool === 'wand') paintedLoad(); gTools?.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === tool)); cv.classList.toggle('brush', tool !== 'hand'); groundShow(); kick(); }
 gTools?.addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (b) setTool(b.dataset.tool); });
 addEventListener('keydown', e => {
   if (!gTools || e.target.closest?.('input, select, textarea') || !$('#drawAsk').hidden) return;
-  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { if (UNDO.length && UNDO.at(-1).pic === S.pic) { e.preventDefault(); brushUndo(); } return; }
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { if (tool === 'wand') { e.preventDefault(); selUndo(); } else if (UNDO.length && UNDO.at(-1).pic === S.pic) { e.preventDefault(); brushUndo(); } return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.key.toLowerCase() === 'b') setTool('brush'); else if (e.key.toLowerCase() === 'v' || (e.key === 'Escape' && tool !== 'hand')) setTool('hand');
+  if (e.key === 'Escape' && tool === 'wand' && selNow()) selSet(null);               // Esc: the selection off first, then the hand
+  else if (e.code === 'KeyW' && gTools.querySelector('[data-tool="wand"]')) setTool('wand');
+  else if (e.key.toLowerCase() === 'b') setTool('brush'); else if (e.key.toLowerCase() === 'v' || (e.key === 'Escape' && tool !== 'hand')) setTool('hand');
   else if (e.code === 'KeyG' && $('#gRing')) setTool('ground');
   else if (tool === 'ground' && (e.code === 'BracketLeft' || e.code === 'BracketRight')) groundSize(S.groundD + (e.code === 'BracketLeft' ? -1 : 1) * GROUND.dUi[2]);
 });
@@ -1051,6 +1109,100 @@ function brushUndo() {
   const u = UNDO.pop(); LIB[S.pic].jars = JSON.parse(u.jars);
   PIC = picNow(S.pic); SEQ = seqOf(PIC); if (!SEQ.some(j => j.id === only)) only = null; settle(); cardSave();
 }
+// THE WAND, W (the owner, 2026-11-28: "a selection with a magic wand, as in Photoshop … to select the objects that came out badly"; "I select an area in a certain
+// colour, Emile paints it again exactly there, not all 10 metres"; goghplan.js, paintedOf · wandOf · lassoOf): a click on a dab, its colour's patch round it, as
+// Photoshop's contiguous; a drag, a line round an area — his own pink line on selected_red.png — its colour's dabs inside: the colour of the selection, else
+// THE JARS' row chosen, else the dab the line starts on. ⇧ adds, ⌥ takes away, ⌘Z a step back, Esc clears. Only the dabs Emile has painted, by the journal (the
+// colour's others veiled while the wand is on): those the run has not reached it lays anyway. One colour at a time. The screen's alone, the card untouched — so
+// it may be used while a run is on; REPAINT, at a stop, paints them
+const PAINTED_S = 15;   // s: the journal read again at most so often while the wand is on (a run goes on painting); REPAINT reads it fresh
+async function paintedLoad(fresh = false) {
+  if (!DABS || VIEW || !LIB[S.pic]) return null;
+  if (!fresh && PAINTED?.pic === S.pic && Date.now() - paintedAt < PAINTED_S * 1000) return PAINTED;
+  if (paintedBusy) return paintedBusy;
+  const id = S.pic;
+  paintedBusy = (async () => {
+    let text = null;
+    try { const r = await fetch('/logs/runs.jsonl', { cache: 'no-store' }); if (r.ok) text = await r.text(); } catch { }
+    const gems = GEMS[id] ?? [];                                                      // since the last 💎: a canvas finished, the next one bare
+    PAINTED = text == null ? { pic: id, none: true } : { pic: id, ...paintedOf(text, LIB[id], { since: gems.length ? gems.at(-1).at : null }) };
+    paintedAt = Date.now(); paintedBusy = null; kick();
+    return PAINTED;
+  })();
+  return paintedBusy;
+}
+const paintedSet = line => PAINTED?.pic === S.pic && !PAINTED.none ? PAINTED.by.get(line) ?? new Set() : null;   // null: no journal read — every dab
+const selNow = () => SEL && SEL.pic === S.pic && SEL.keys.size ? SEL : null;
+const focusLine = () => only ?? (tool === 'wand' ? selNow()?.line ?? null : null);   // the colour the screen shows whole, the others veiled
+function ownOf(line) { const j = jarOf(line), own = j && PIC?.jars.find(q => q.id === (j.jar ?? j.id)); return own ? own.cells.flatMap(c => c.legs) : []; }
+function pickable(line) { const all = ownOf(line), p = paintedSet(line); return p ? all.filter(l => p.has(legKey(l))) : all; }
+function dabAt(p, line) {                                                             // the dab under the pointer, the later line's over the earlier's
+  const half = PIC.pitch / 2;
+  for (const id of line ? [line] : SEQ.map(j => j.id).reverse()) for (const l of ownOf(id)) if (Math.abs(l[0] - p[0]) <= half && p[1] >= Math.min(l[1], l[2]) - 0.5 && p[1] <= Math.max(l[1], l[2]) + 0.5) return { line: id, leg: l };
+  return null;
+}
+function selKeep(more = {}) { try { localStorage.setItem(SEL_KEY, JSON.stringify({ ...selStore(), sel: SEL ? { pic: SEL.pic, line: SEL.line, keys: [...SEL.keys] } : null, ...more })); } catch { } }
+function selSet(next) {
+  SEL_UNDO.push(SEL ? { ...SEL, keys: new Set(SEL.keys) } : null); if (SEL_UNDO.length > 50) SEL_UNDO.shift();
+  SEL = next; selKeep(); selShow(true); kick();
+}
+function selUndo() { if (!SEL_UNDO.length) return; SEL = SEL_UNDO.pop(); selKeep(); selShow(true); kick(); }
+function selApply(line, legs, add, sub) {
+  const cur = selNow(), ks = legs.map(legKey), name = esc(jarOf(line)?.name ?? line);
+  if (!ks.length) return warn(`The wand: no dab of ${name} painted there yet.`);
+  if (sub) return cur && selSet({ ...cur, keys: new Set([...cur.keys].filter(k => !ks.includes(k))) });
+  if (add && cur) return selSet({ ...cur, keys: new Set([...cur.keys, ...ks]) });
+  selSet({ pic: S.pic, line, keys: new Set(ks) });
+}
+// REPAINT's key: the colour and how many (a value, as the sliders'); after a press of the wand its line, short, the time est.
+function selShow(said = false) {
+  const b = $('#btnRepaint'); if (!b) return;
+  const s = selNow(), j = s && jarOf(s.line);
+  b.disabled = !s; b.textContent = s ? `⟲ REPAINT · ${j?.name ?? s.line} · ${s.keys.size}` : '⟲ REPAINT';
+  if (!said) return;
+  const R = s && PIC ? repaintRun(repaintPic(PIC, s.line, s.keys)) : null;
+  warnAt = Date.now(); $('#runState').textContent = s ? `The wand: ${j?.name ?? s.line} · ${s.keys.size} dab${s.keys.size === 1 ? '' : 's'}${R?.seconds ? ` · ≈ ${hms(R.seconds)} (est.)` : ''}` : 'The wand: nothing selected.';
+}
+function wandDown(e) {
+  if (S.frames[S.pic]) return warn('The wand: the whole picture only — take the frame away (F).');
+  paintedLoad();
+  lasso = { pts: [toMm(e)], c0: [e.clientX, e.clientY], add: e.shiftKey, sub: e.altKey, moved: false };
+  cv.setPointerCapture(e.pointerId);
+}
+function wandMove(e) {
+  if (!lasso.moved && Math.hypot(e.clientX - lasso.c0[0], e.clientY - lasso.c0[1]) < 4) return;
+  const p = toMm(e), q = lasso.pts.at(-1);
+  lasso.moved = true;
+  if (Math.hypot(p[0] - q[0], p[1] - q[1]) * K >= 2) { lasso.pts.push(p); kick(); }
+}
+async function wandUp() {
+  const L = lasso; lasso = null;
+  if (PAINTED?.pic !== S.pic) await paintedLoad();
+  const cur = selNow(), keep = (L.add || L.sub) && cur;
+  if (!L.moved) {                                                                     // a click
+    const hit = dabAt(L.pts[0], keep ? cur.line : only);
+    if (!hit) { if (!keep && cur) selSet(null); else kick(); return; }               // on the bare canvas: the selection off, as Photoshop's
+    const p = paintedSet(hit.line);
+    if (p && !p.has(legKey(hit.leg))) { kick(); return warn(`The wand: this dab of ${esc(jarOf(hit.line)?.name ?? hit.line)} is not painted yet — the run lays it.`); }
+    return selApply(hit.line, wandOf(pickable(hit.line), hit.leg, { pitch: PIC.pitch }), L.add, L.sub);
+  }
+  const line = keep ? cur.line : only ?? cur?.line ?? dabAt(L.pts[0])?.line;          // a line round an area
+  if (!line) { kick(); return warn('The wand: which colour? Click one of its dabs, or its row in THE JARS, then draw round them.'); }
+  selApply(line, lassoOf(pickable(line), L.pts), L.add, L.sub);
+}
+// the selection on the screen: its dabs outlined in his magenta, steady; while the wand is on, the colour's dabs not painted yet veiled, and the line being drawn
+function drawSel(g) {
+  if (!DABS || VIEW || PLAY || !PIC) return;
+  const s = selNow(), wand = tool === 'wand', f = wand ? focusLine() : null, p = f && paintedSet(f);
+  if (!s && !p && !lasso) return;
+  const o = shapeOpts();
+  onMm(g, () => {
+    g.lineJoin = 'round';
+    if (p) { const un = ownOf(f).filter(l => !p.has(legKey(l))); if (un.length) { g.globalAlpha = 0.72; g.fillStyle = GESSO; g.fill(shapesPath(un, o)); g.globalAlpha = 1; } }
+    if (s) { g.strokeStyle = SEL_LINE; g.lineWidth = Math.max(2, 0.45 * K) / K; g.stroke(shapesPath(ownOf(s.line).filter(l => s.keys.has(legKey(l))), o)); }
+    if (lasso?.pts.length > 1) { g.beginPath(); lasso.pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.strokeStyle = SEL_LINE; g.lineWidth = 1.5 / K; g.stroke(); }
+  });
+}
 // the card's picture as the screen shows it, its drops in its own jars' colours, 600 px on its long side: the library's card
 function cardJpg(pic) {
   const k = 600 / Math.max(pic.w, pic.h), c = document.createElement('canvas'); c.width = Math.round(pic.w * k); c.height = Math.round(pic.h * k);
@@ -1123,6 +1275,7 @@ $('#btnPlay').onclick = () => {
 function showKeys() {
   document.querySelectorAll('#views [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === S.view));
   document.querySelectorAll('#lib .fg-card').forEach(b => b.classList.toggle('on', b.dataset.id === S.pic));
+  selShow();                                                                          // REPAINT's key: this picture's selection, or none
 }
 function showPanel() {
   if (!PIC) return;
@@ -1249,6 +1402,11 @@ function runPicture(st) {                                                       
     const R = paintRun(S.runFrom ?? 0), C = Number.isInteger(S.runCut) ? cutOf(R, S.runCut) : null, B = C ? C.blocks : R.blocks;   // a run from the break: its own cut of the plan
     if (B.length === st.blocks) { RUN = B; RUN_KEY = 'drag'; RUN_INFO = { seconds: C ? C.seconds : R.seconds, rows: R.rows, passes: R.passes.map(q => q.pencil), from: S.runFrom ?? 0, ...(C ? { cut: C, full: R.blocks } : {}) }; }
   }
+  // REPAINT's: its selection as it was sent (SEL_KEY's `run`), the plan made again on it
+  if (st && LIVE.includes(st.state) && !RUN_INFO && S.runKey === 'repaint' && S.pic === S.runPic && PIC) {
+    const q = selOf(selStore().run), R = q?.pic === S.pic ? repaintRun(repaintPic(PIC, q.line, q.keys)) : EMPTY;
+    if (R.blocks.length && R.blocks.length === st.blocks) { RUN = R.blocks; RUN_KEY = 'repaint'; RUN_INFO = { seconds: R.seconds, rows: R.rows, passes: R.passes.map(p => p.pencil), from: 0, plan: R.passes }; }
+  }
 }
 $('#views').onclick = e => { const b = e.target.closest('[data-view]'); if (!b) return; playStop(); S.view = b.dataset.view; save(); showKeys(); kick(); };
 $('#runList').onclick = e => { const sw = e.target.closest('[data-swap]'); if (sw) { e.stopPropagation(); return swapShow(sw); } const li = e.target.closest('li[data-id]'); if (!li) return; only = only === li.dataset.id ? null : li.dataset.id; [...$('#runList').children].forEach(q => q.classList.toggle('only', q.dataset.id === only)); kick(); };
@@ -1344,17 +1502,17 @@ function lcd(st) {
   keyEl.querySelector('span').textContent = paused ? 'Cont.' : 'Pause'; keyEl.classList.toggle('call', paused); keyEl.disabled = !live;
   for (const id of ['#btnTestBrush', '#btnTestJar']) if ($(id)) $(id).disabled = !!live;   // at a stop alone, as TEST
   $('#btnHome').disabled = !!live; $('#btnBack').disabled = !live || RUN_KEY === 'bw';   // DRAW BW has no cells to go back to
-  $('#btnDrag').classList.toggle('on', !!live && RUN_KEY === 'drag'); $('#btnTest').classList.toggle('on', !!live && RUN_KEY === 'test'); $('#btnPoints')?.classList.toggle('on', !!live && RUN_KEY === 'points'); $('#btnBw')?.classList.toggle('on', !!live && RUN_KEY === 'bw');
+  $('#btnDrag').classList.toggle('on', !!live && RUN_KEY === 'drag'); $('#btnRepaint')?.classList.toggle('on', !!live && RUN_KEY === 'repaint'); $('#btnTest').classList.toggle('on', !!live && RUN_KEY === 'test'); $('#btnPoints')?.classList.toggle('on', !!live && RUN_KEY === 'points'); $('#btnBw')?.classList.toggle('on', !!live && RUN_KEY === 'bw');
   showElbow();
   const ids = Q ? Q.ids : (live && RUN_INFO?.passes) || P_.passes.map(q => q.pencil), pid = Q ? Q.ids[Q.n] : row?.pencil ?? (!live ? ids[0] : null), j = pid && jarOf(pid), nx = j && jarOf(ids[ids.indexOf(pid) + 1]);
   const cellNow = row?.cells?.[0]?.[0];
   const runRows = live ? R_.rows : P_.rows, J = !j ? null : jarBar({ Q, live, st: off && st ? { ...st, block: st.block + off } : st, k: Q ? Q.n : (live ? ids : P_.passes.map(q => q.pencil)).indexOf(pid), R: live ? { blocks: RUN_INFO?.full ?? RUN, rows: runRows } : P_, sps: live && st.blocks ? (st.pace_s > 0 ? st.pace_s : runTotal / st.blocks) : (P_.blocks?.length ? P_.seconds / P_.blocks.length : 0) });
   const list = all, at = pid ? list.findIndex(q => q.pencil === pid) : -1;   // the line's place in the whole list, a run from a later line too
   if (live || Q) markRun(at);
-  if (live) { NOW = RUN_KEY === 'bw' ? { line: st.row ? contour(RUN_INFO?.bw).lines[st.row - 1] : null } : row?.mark ? {} : { cell: list[at]?.byCell[(cellNow ?? 1) - 1] }; kick(); } else if (NOW?.cell) { NOW = null; if (!Q) markRun(-1); kick(); }
+  if (live) { NOW = RUN_KEY === 'bw' ? { line: st.row ? contour(RUN_INFO?.bw).lines[st.row - 1] : null } : row?.mark ? {} : { cell: (RUN_KEY === 'repaint' ? RUN_INFO?.plan?.[0] : list[at])?.byCell[(cellNow ?? 1) - 1] }; kick(); }   // REPAINT's cells its own else if (NOW?.cell) { NOW = null; if (!Q) markRun(-1); kick(); }
   const now = Q ? `${Q.q.mark ? `${Q.q.mark[0].toUpperCase()}${Q.q.mark.slice(1)}` : `Cell ${Q.q.num}${Q.q.idle ? ', idle' : ''}`} · ${fmt(pct / 100 * Q.metres / 1000, 1)} of ${fmt(Q.metres / 1000, 1)} m · est.` : waiting ? `❚❚ ${st.message}` : live && b?.home ? (RUN_KEY === 'home' ? 'HOME · the brush up, the carriage to home' : 'done · the carriage goes home, the brush off') : live && b?.wipe ? `${row?.label ?? ''} · the brush up to be wiped` : live && row && b?.dip ? `${row.label} · the dip in the cup` : live && row ? row.label + (RUN_KEY === 'bw' ? (st.brush_on ? ' · the pen on' : ' · the pen up') : st.brush_on ? ' · brush on' : ' · brush off') : PIC ? `${PIC.title} · ${fmt(P_.mm / 1000, 2)} m` : '';
   $('#lcd').innerHTML = `
-    <div class="lcd-top"><span>${state === 'live' || Q ? '▶ ' : state === 'paused' ? '❚❚ ' : ''}${state}${live && RUN_KEY ? ` · ${{ test: 'TEST', points: 'POINTS', home: 'HOME', drag: 'DRAG', bw: 'DRAW BW' }[RUN_KEY]}${st.trim ? ` ${sgn(st.trim)}` : ''}` : ''}</span><span>${Q ? `${fmt(pct / 100 * Q.metres / 1000, 2)} m` : live && st.blocks ? `step ${st.block + 1 + off}/${st.blocks + off}` : `${fmt(P_.mm / 1000, 2)} m`}</span></div>
+    <div class="lcd-top"><span>${state === 'live' || Q ? '▶ ' : state === 'paused' ? '❚❚ ' : ''}${state}${live && RUN_KEY ? ` · ${{ test: 'TEST', points: 'POINTS', home: 'HOME', drag: 'DRAG', bw: 'DRAW BW', repaint: 'REPAINT' }[RUN_KEY]}${st.trim ? ` ${sgn(st.trim)}` : ''}` : ''}</span><span>${Q ? `${fmt(pct / 100 * Q.metres / 1000, 2)} m` : live && st.blocks ? `step ${st.block + 1 + off}/${st.blocks + off}` : `${fmt(P_.mm / 1000, 2)} m`}</span></div>
     <div class="lcd-mid">
       <div class="lcd-big">${segments(String(Math.min(100, Math.floor(pct))).padStart(2, ' '), 46)}<span class="u">%</span></div>
       <div class="lcd-times"><span class="k">left</span>${lcdTime(left)}<span class="k">total</span>${lcdTime(total)}</div>
@@ -1368,6 +1526,7 @@ async function watch() {
   if (!VIEW) try { st = await (await fetch('/run', { cache: 'no-store' })).json(); } catch { }   // LIB-G never looks at the run: its library free while FORM-G paints
   lastSt = st;
   if (!VIEW) runPicture(st);
+  if (tool === 'wand') paintedLoad();                                                 // the dabs a run lays meanwhile: the journal again, every PAINTED_S
   if (HASH) { const h = HASH; HASH = null; openHash(h, st); }   // LIB-V's link, once the run is known
   lcd(st);
   if (Date.now() - warnAt > WARN_S * 1000) $('#runState').innerHTML = VIEW ? '' : !st ? 'no server: start rembrandt.py' : st.message ? `<span class="${st.state === 'error' ? 'warn' : ''}">${esc(st.message)}</span>` : '';
