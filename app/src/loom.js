@@ -797,7 +797,7 @@ function svgOf() {
   };
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">
-<!-- Rembrandt v.1.3.0 · ${esc(label())}; 1 unit = 1 mm, y down; the strips with the brush down, the gaps the hops -->
+<!-- Rembrandt v.1.3.1 · ${esc(label())}; 1 unit = 1 mm, y down; the strips with the brush down, the gaps the hops -->
 <metadata id="rembrandt-test">${meta}</metadata>
 <rect width="${W}" height="${H}" fill="${GROUND}" stroke="#24221F" stroke-width="0.5"/>
 ${[0, 1].map(layer).join('\n')}

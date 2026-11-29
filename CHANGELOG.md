@@ -5,6 +5,10 @@ Machine measurements stay in RUBENS: `../Rubens/CALIBRATION.md`.
 
 ## Unreleased
 
+## v.1.3.1 — 2026-11-29 · The wand and REPAINT
+
+- **v.1.3.1** (the owner, 2026-11-29: "push it to GitHub … and call it v.1.3.1 — write a couple of words about the magic stick and the selection of an area for REPAINT"). By the version on every tab.
+
 - **GOGH: THE WAND (W) and REPAINT — hungry dabs painted again** (the owner, 2026-11-28, the red GT at C13, `GOGH/selected_red.png`, `GOGH/IMG_3717.jpg`: "the paint in
   the jar can run out … and such hungry dabs begin to appear. BACK ONE JAR will not help … Nor will a stop and FROM THE BREAK … What is needed is exactly the selection
   of a certain area, where Emile covers the hungry dabs with normal ones"). The wand: a click on a dab, its colour's patch; a drag, a line round an area; ⇧ adds, ⌥
