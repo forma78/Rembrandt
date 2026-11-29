@@ -5,6 +5,11 @@ Machine measurements stay in RUBENS: `../Rubens/CALIBRATION.md`.
 
 ## Unreleased
 
+## v.1.3.2 — 2026-11-29 · THE DABS: the gap and the run alone
+
+- **v.1.3.2** (the owner, 2026-11-29: "push it as v.1.3.2 — bugs fixed, the useless values removed from THE DABS, for a short annotation on GitHub"). By
+  the version on every tab.
+
 - **GOGH: Width · screen off the panel too** (the owner, 2026-11-29: "yes, remove it too"). A dab as wide as GEN-V approved the picture (its `look`), else its
   brush's; THE DABS the gap and the run alone, both the plan's. Tested in headless Chrome.
 

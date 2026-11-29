@@ -605,7 +605,7 @@ function svgOf() {
   }).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">
-<!-- Rembrandt v.1.3.1 · ${label()}; 1 unit = 1 mm -->
+<!-- Rembrandt v.1.3.2 · ${label()}; 1 unit = 1 mm -->
 <metadata id="rembrandt-test">${meta}</metadata>
 <rect width="${W}" height="${H}" fill="#FCFBF8" stroke="#24221F" stroke-width="0.5"/>
 <g fill="none" stroke="#2A2826" stroke-width="${f(S.width)}">

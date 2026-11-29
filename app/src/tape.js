@@ -888,7 +888,7 @@ function svgOf() {
   const segs = G.segs.map((sg, i) => `<path id="seg-${String(i + 1).padStart(3, '0')}" d="${pathD(piecesOf(G, sg.i0, sg.i1))}"/>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="${f(-W / 2)} ${f(-H / 2)} ${W} ${H}">
-<!-- Rembrandt v.1.3.1 · ${esc(label())}; 1 unit = 1 mm from the canvas's centre, y down -->
+<!-- Rembrandt v.1.3.2 · ${esc(label())}; 1 unit = 1 mm from the canvas's centre, y down -->
 <metadata id="rembrandt-test">${meta}</metadata>
 <rect id="canvas" x="${f(-W / 2)}" y="${f(-H / 2)}" width="${W}" height="${H}" fill="${S.ground}" stroke="#24221F" stroke-width="0.5"/>
 <g id="cassette">${BASF ? '' : cass}</g>
