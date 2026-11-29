@@ -57,11 +57,11 @@ if (!S.travelV) { if (!(S.travel < 180)) S.travel = TRAVEL; S.travelV = 1; save(
 if (DABS) {
   S.dabRun = dabRunOf(S.dabRun); S.dabWide = S.dabWide && typeof S.dabWide === 'object' ? S.dabWide : {}; S.dabGaps = S.dabGaps && typeof S.dabGaps === 'object' ? S.dabGaps : {};
   if (typeof S.dabGap === 'number') { S.dabGaps = { 3: S.dabGap, 5: S.dabGap, ...S.dabGaps }; delete S.dabGap; }
-  S.dropTop = dropTopOf(S.dropTop); S.dropTip = dropTipOf(S.dropTip);   // the slave's top and tip, the screen's alone (Press test 3, 2026-11-23)
-  S.drops = S.drops && typeof S.drops === 'object' ? S.drops : {}; S.groundD = groundD(S.groundD);
+  delete S.dropTop; delete S.dropTip; delete S.drops; S.groundD = groundD(S.groundD);   // Drop · top and tip off the panel (2026-11-29): kept nowhere, into no journal
 }
-// a GEN-V picture's top and tip its own, 0 at first: it opens as GEN-V drew it (2026-11-25); a press test's card by the two above, its preset's
-const dropNow = () => PIC?.drop ? { top: S.dropTop, tip: S.dropTip } : { top: 0, tip: 0, ...(S.drops?.[PIC?.id] ?? {}) };
+// the drop's top and tip, the screen's alone: no sliders since 2026-11-29 (the owner: "they are not shown on the canvas? Then being on the panel they just make
+// noise. We need to remove them and keep only RUN") — a GEN-V picture drawn as its plan and its RUN, 0 and 0; a press test's card by its preset, else DROP
+const dropNow = () => PIC?.drop ? { top: dropTopOf(PIC.preset?.top), tip: dropTipOf(PIC.preset?.tip) } : { top: 0, tip: 0 };
 // a brush's own in this browser first, else the picture's look as GEN-V approved it (genvpic.py's `look`, 2026-11-22: the bear's width 2.3), else the brush's
 const dabWide = () => dabWideOf(S.dabWide?.[PIC?.pitch] ?? PIC?.look?.wide, PIC?.pitch), dabGap = () => dabGapOf(S.dabGaps?.[PIC?.pitch] ?? PIC?.look?.gap, PIC?.pitch);
 S.frames = Object.fromEntries(Object.entries(S.frames ?? {}).map(([k, f]) => [k, cleanFrame(f)]).filter(([, f]) => f));
@@ -614,6 +614,7 @@ function showElbow() {
   if (document.activeElement !== sl) sl.value = S.press;
   $('#brushNow').textContent = sgn(S.press);
   $('#elbowBrush').classList.toggle('live', dragLive());
+  if ($('#dabRun')) $('#dabRun').classList.toggle('live', !!lastSt && LIVE.includes(lastSt.state) && ['drag', 'repaint'].includes(RUN_KEY));   // RUN live as the jar (2026-11-29)
   showJar();
 }
 // ELBOW LIVE · JAR (the owner, 2026-11-22, the night, IMG_3280: the brush drowned in a full jar, IMG_3294: a low one, its white tip showing — "not only the
@@ -683,23 +684,23 @@ function setElbow(deg) {
 }
 $('#brushSl').oninput = e => setElbow(+e.target.value);
 // GOGH's sliders: the gap and the run into the plan (the next DRAG; a run on keeps its own), the width onto the screen
-const DAB_SAY = { gap: v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmt(Math.abs(v), 1)} mm`, wide: v => `${fmt(v, 1)} mm`, run: v => `${dabOf(PIC?.pitch).aim + 2 * v} mm`, top: v => `${fmt(v, 1)} mm`, tip: v => `${fmt(v, 1)} mm` };   // a standard dab of the picture's brush with its run on
-const dabNow = k => k === 'gap' ? dabGap() : k === 'run' ? S.dabRun : k === 'top' || k === 'tip' ? dropNow()[k] : dabWide();
+const DAB_SAY = { gap: v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmt(Math.abs(v), 1)} mm`, wide: v => `${fmt(v, 1)} mm`, run: v => `${dabOf(PIC?.pitch).aim + 2 * v} mm` };   // a standard dab of the picture's brush with its run on
+const dabNow = k => k === 'gap' ? dabGap() : k === 'run' ? S.dabRun : dabWide();
 function showDabs() {
   if (!DABS || !$('#gapSl')) return;
-  const ks = ['gap', 'wide', 'run', ...($('#topSl') ? ['top', 'tip'] : [])];
-  for (const k of ks) { const sl = $(`#${k}Sl`), v = dabNow(k); if (document.activeElement !== sl) sl.value = v; $(`#${k}Now`).textContent = DAB_SAY[k](v); }
-  for (const id of ['#dropTop', '#dropTip']) if ($(id)) $(id).hidden = !PIC;   // every picture's since 2026-11-25; a card with `drop` alone before it
+  for (const k of ['gap', 'wide', 'run']) { const sl = $(`#${k}Sl`), v = dabNow(k); if (document.activeElement !== sl) sl.value = v; $(`#${k}Now`).textContent = DAB_SAY[k](v); }
   if ($('#runSay')) $('#runSay').textContent = `Run · a ${dabOf(PIC?.pitch).aim} mm dab`;   // the picture's brush's standard dab: 20, the 2 mm's 12
+  // RUN's scale under it, as ELBOW LIVE · JAR's (the owner, 2026-11-29): a mark a step, the dab's length at it — the nib's 12 mm dab 4 … 20
+  if ($('#runTicks')) { const [lo, hi, st] = DAB_UI.run, aim = dabOf(PIC?.pitch).aim, ts = []; for (let r = lo; r <= hi + 1e-9; r += st) ts.push(`<b>${aim + 2 * r}</b>`); $('#runTicks').innerHTML = ts.join(''); }
   $('#dabRead').innerHTML = PIC ? `The brush <b>${fmt(PIC.pitch, 0)} mm</b>, the picture's (GEN-V cuts it for one). Gap ${DAB_SAY.gap(dabGap())} and run +${S.dabRun} · +${S.dabRun} mm: live during a DRAG, from the next dab; the width is the screen's alone (est.).` : '';
 }
 function setDab(k, v) {
   if (!DABS) return;
   const was = dabNow(k);
-  const now = k === 'gap' ? dabGapOf(v, PIC?.pitch) : k === 'run' ? dabRunOf(v) : k === 'top' ? dropTopOf(v) : k === 'tip' ? dropTipOf(v) : dabWideOf(v, PIC?.pitch);
+  const now = k === 'gap' ? dabGapOf(v, PIC?.pitch) : k === 'run' ? dabRunOf(v) : dabWideOf(v, PIC?.pitch);
   if (now === was) return showDabs();
-  if (k === 'gap') S.dabGaps = { ...S.dabGaps, [PIC.pitch]: now }; else if (k === 'run') S.dabRun = now; else if ((k === 'top' || k === 'tip') && !PIC?.drop) S.drops = { ...S.drops, [PIC.id]: { ...dropNow(), [k]: now } }; else if (k === 'top') S.dropTop = now; else if (k === 'tip') S.dropTip = now; else S.dabWide = { ...S.dabWide, [PIC.pitch]: now };
-  if (k === 'wide' || k === 'top' || k === 'tip') { save(); showDabs(); kick(); return; }   // the screen's alone
+  if (k === 'gap') S.dabGaps = { ...S.dabGaps, [PIC.pitch]: now }; else if (k === 'run') S.dabRun = now; else S.dabWide = { ...S.dabWide, [PIC.pitch]: now };
+  if (k === 'wide') { save(); showDabs(); kick(); return; }   // the screen's alone
   settle();
   if (lastSt && LIVE.includes(lastSt.state) && !swapLive(k)) warn(`${k === 'gap' ? 'Gap' : 'Run'}: from the next DRAG — the run on is not this page's DRAG.`);
 }
@@ -1381,8 +1382,8 @@ $('#lib').onclick = async e => {
 // a picture chosen in the library; while a run is on, the page keeps to the run's own (the owner, 2026-11-11: the classic's v.1 running, its v.2 card clicked to
 // look at it — the LCD read the board's steps by v.2's plan, "Jar 1 · 1/63", 0 %, and v.2's jar numbers, one ahead of v.1's from its Jar 2 on, were taken for
 // the run's: "the 7th is orange and the 8th grey")
-// a card's `preset` (the owner, 2026-11-23, the night: "no settings to set at all. Let them be preset"): chosen, its RUN, GAP, ELBOW LIVE · BRUSH and the drop's
-// top and tip put on the sliders — not while a run is on; the sliders his again after it
+// a card's `preset` (the owner, 2026-11-23, the night: "no settings to set at all. Let them be preset"): chosen, its RUN, GAP and ELBOW LIVE · BRUSH put on the
+// sliders (the drop's top and tip read off it by dropNow) — not while a run is on; the sliders his again after it
 function presetOf(id) {
   const q = LIB[id]?.preset ?? (LIB[id]?.drop ? null : { run: 0 }); if (!DABS ||   // a GEN-V picture's RUN its dab's own length, so it looks as on GEN-V (2026-11-25)
      !q || (lastSt && LIVE.includes(lastSt.state))) return '';
@@ -1390,8 +1391,6 @@ function presetOf(id) {
   if (Number.isFinite(q.run)) { S.dabRun = dabRunOf(q.run); said.push(`RUN ${DAB_SAY.run(S.dabRun)}`); }
   if (Number.isFinite(q.gap)) { S.dabGaps = { ...S.dabGaps, [pitch]: dabGapOf(q.gap, pitch) }; said.push(`GAP ${DAB_SAY.gap(dabGapOf(q.gap, pitch))}`); }
   if (Number.isFinite(q.press)) { S.press = Math.max(PRESS_MIN, Math.min(PRESS_MAX, q.press)); said.push(`BRUSH ${sgn(S.press)}`); }
-  if (Number.isFinite(q.top)) S.dropTop = dropTopOf(q.top);
-  if (Number.isFinite(q.tip)) S.dropTip = dropTipOf(q.tip);
   return said.join(' · ');
 }
 function choose(id) { const pre = presetOf(id); playStop(); popHide(); only = null; S.pic = id; PIC = picNow(S.pic); SEQ = seqOf(PIC); frameTool(false); fitted = ''; layout(); showKeys(); showPanel(); showDabs(); save(); if (DABS && !VIEW) libDraw();  if (pre) { showElbow(); warnAt = Date.now(); $('#runState').textContent = `Preset: ${pre}.`; } }

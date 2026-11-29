@@ -605,6 +605,10 @@ strokes! All of them drops of 2 cm, as on IMG_3377".
     picture of GOGH since 2026-11-25** (the owner, of the piglet: "add to the new pictures from GEN-V / LIB-V the function Drop TIP + Drop TOP, these two
     sliders are not there now"): a GEN-V picture's Picture in drops as wide as Width, no outline; GEN-V's own sketch still the plan's dabs (`goghplan.js`,
     `DROP`, `dropOf`; `formg.js`, `drawDabs`, `drawDrops`, `drawMasters`; the drops made once for the sliders as they are, `pathOf`, drawn at any zoom).
+    **The two sliders off the panel since 2026-11-29** (the owner, of the red GT's "wagons", `GOGH/IMG_3733.jpg`: "they are not shown on the canvas? Then being
+    on the panel they just make noise. We need to remove them and keep only RUN"): the screen's alone, they had drawn the paint 11.5 mm past every dab where the
+    canvas showed 2 mm of white. A GEN-V picture now drawn as its plan and its RUN; a press test's card by its own preset (`dropNow`). **RUN** with a scale under
+    it, as ELBOW LIVE · JAR's: a mark a step, the dab's length at it, the nib's 12 mm dab 4 … 20; its red dot while a DRAG or REPAINT runs (it is live).
 
 17b. **1 and ½, and the brush** (the owner, 2026-11-23, the evening: "maybe simply in stripes, as rgb-led.png … by the principle of 1 and ½ … if a headlight or
     some small detail, ½ a seed; if a fill as the bonnet, there 1 leg"; then: "can a vertical tools menu be made, with a brush? I marked here the seeds I want to

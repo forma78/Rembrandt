@@ -5,6 +5,12 @@ Machine measurements stay in RUBENS: `../Rubens/CALIBRATION.md`.
 
 ## Unreleased
 
+- **GOGH: Drop · top and Drop · tip off the panel; RUN with a scale** (the owner, 2026-11-29, the red GT at C16, `GOGH/IMG_3733.jpg`, the dabs of a column
+  apart as "wagons": "they are not shown on the canvas? Then being on the panel they just make noise. We need to remove them and keep only RUN — and make it as
+  ELBOW LIVE · JAR, with the scale below"). The two were the screen's alone (the GT's tip 11.5 mm drew the paint over the gaps the canvas shows); a GEN-V picture
+  drawn as its plan and its RUN, a press test's card by its preset. RUN's marks 4 … 20 under it (a 12 mm dab), its red dot while it is live. Page only. Tested
+  in headless Chrome.
+
 ## v.1.3.1 — 2026-11-29 · The wand and REPAINT
 
 - **v.1.3.1** (the owner, 2026-11-29: "push it to GitHub … and call it v.1.3.1 — write a couple of words about the magic stick and the selection of an area for REPAINT"). By the version on every tab.
