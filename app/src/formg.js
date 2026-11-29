@@ -13,6 +13,8 @@ import { segments, sticks } from './lcd.js';
 import { lampSwitch } from './lamp.js';
 import { qrSvg } from './qr.js';
 import './ui.js';
+// a length always in mm, never m and mm side by side (the owner, 2026-11-29: "metres and mm are not handy for me. It needs to be one thing. Maybe all in mm?")
+const mmSay = v => `${Math.round(v || 0)} mm`;
 
 // OPM-G (2026-11-07): this page with its own library, app/opmg/, and its run by the canon of a long leg (canon.js); FORM-G's as it was
 // LIB-G (2026-11-19, data-tab="libg"; the owner: "while a picture is being painted I cannot switch between the pictures in the library at all … let us make,
@@ -401,10 +403,10 @@ function bwCheck(R) {
 }
 function bwText(R, dbg) {
   const at = penAt(), all = R.kind === 'all';
-  return `Debug ✓ ${dbg.lines} line${dbg.lines === 1 ? '' : 's'}: ${dbg.downs} down${dbg.downs === 1 ? '' : 's'} to ${sgn(at.press)}; ${fmt(dbg.pressed / 1000, 2)} m drawn, every mm of it with the pen down.\n\n`
+  return `Debug ✓ ${dbg.lines} line${dbg.lines === 1 ? '' : 's'}: ${dbg.downs} down${dbg.downs === 1 ? '' : 's'} to ${sgn(at.press)}; ${mmSay(dbg.pressed)} drawn, every mm of it with the pen down.\n\n`
     + (all ? `Every border between two colours of ${PIC.title} and its outline on the bare canvas, the steps of the ${fmt(PIC.pitch, 0)} mm columns as the brush lays them — ${R.lines} lines, every one once`
       : `The outline of ${PIC.title} alone, where its paint meets the bare canvas, the steps of the ${fmt(PIC.pitch, 0)} mm columns as the brush lays them, no line inside — ${R.lines} line${R.lines === 1 ? '' : 's'}`)
-    + `, in one pen, no dip, no jar: ${fmt(R.mm / 1000, 2)} m at ${S.penSpeed} mm/s, ≈ ${hm(R.seconds)} (est.). `
+    + `, in one pen, no dip, no jar: ${mmSay(R.mm)} at ${S.penSpeed} mm/s, ≈ ${hm(R.seconds)} (est.). `
     + `The carriage goes over the first line and puts the holder down, ${sgn(at.in)}: the brush out, the pen in, its tip on the paper, then Continue — no stop after it. The pen draws at the brush's elbow, ${sgn(at.press)} (Elbow live · brush, live while it draws), the carriage on the line, so it goes where the brush will paint; ${sgn(at.glide)} over a line's start, up between lines. `
     + (PIC.frame ? `Only the frame, ${frameSize()} mm, at its place in the picture: its paper's left edge ${frameHome().left} mm, its bottom edge ${frameHome().bottom} mm from home — is it taped there?` : `The paper where the canvas will lie: its left edge ${placeNow().edgeLeft} mm, its bottom edge ${placeNow().edgeBottom} mm from home — is it taped there?`);
 }
@@ -430,7 +432,7 @@ function layer2Say(passes) {
   return [late.length ? `${late.join(', ')} first` : '', again || !end.length ? `${again} of the jars again` : '', end.length ? `${end.join(', ')} last, ${k} line${k === 1 ? '' : 's'}` : ''].filter(Boolean).join(', then ');
 }
 // OPM-N's question: the first jar big, the order, the time, Start from; DRAG or Cancel, Esc Cancel
-const runRows = passes => passes.map((q, i) => { const j = jarOf(q.pencil); return `<li><span class="no">${i + 1}</span><i class="sw" style="background:${j.hex}"></i><span class="nm">${esc(j.name)}${j.code ? ` <em>${esc(j.code)}</em>` : ''}</span><span class="tg">${q.fill ? `${q.fill === 'dabs' ? 'dabs' : q.fill === 'zone' ? 'zone' : 'strokes'} · ` : ''}${q.mm >= 1000 ? `${fmt(q.mm / 1000, 1)} m` : `${Math.round(q.mm)} mm`}</span></li>`; }).join('');
+const runRows = passes => passes.map((q, i) => { const j = jarOf(q.pencil); return `<li><span class="no">${i + 1}</span><i class="sw" style="background:${j.hex}"></i><span class="nm">${esc(j.name)}${j.code ? ` <em>${esc(j.code)}</em>` : ''}</span><span class="tg">${q.fill ? `${q.fill === 'dabs' ? 'dabs' : q.fill === 'zone' ? 'zone' : 'strokes'} · ` : ''}${mmSay(q.mm)}</span></li>`; }).join('');
 function askDraw(passes, text, o = {}) {
   const box = $('#drawAsk');
   const show = (passes, text) => {
@@ -1290,11 +1292,11 @@ function showPanel() {
   showMarks();
   const F = PIC.frame, all = LIB[S.pic].jars.length, nb = $('#btnNoFrame');
   if (nb) nb.disabled = !F;
-  if ($('#frameRead')) $('#frameRead').innerHTML = F ? `<b>Frame ${frameSize()} mm</b>, its bottom left corner ${fmt(F.x0, 0)} → ${fmt(F.y0, 0)} ↑ mm from the picture's: lay its canvas with the left edge <b>${frameHome().left}</b> and the bottom edge <b>${frameHome().bottom}</b> mm from home. ${PIC.jars.length} of the ${all} jars in it, ${P.length} lines of the list, ${fmt(R.mm / 1000, 1)} m of brush, ≈ ${hm(R.seconds)} (est.).`
+  if ($('#frameRead')) $('#frameRead').innerHTML = F ? `<b>Frame ${frameSize()} mm</b>, its bottom left corner ${fmt(F.x0, 0)} → ${fmt(F.y0, 0)} ↑ mm from the picture's: lay its canvas with the left edge <b>${frameHome().left}</b> and the bottom edge <b>${frameHome().bottom}</b> mm from home. ${PIC.jars.length} of the ${all} jars in it, ${P.length} lines of the list, ${mmSay(R.mm)} of brush, ≈ ${hm(R.seconds)} (est.).`
     : 'No frame: the whole picture. F, or Frame, lays one round a piece to try first, at its place from home: a click a 200 × 200 there, a drag any size.';
   for (const [id, k] of [['#fSpeed', 'speed'], ['#fEvery', 'dipEvery'], ['#fLap', 'dipLap'], ['#fOver', 'over'], ['#fPen', 'penSpeed'], ['#fTravel', 'travel']]) if ($(id) && document.activeElement !== $(id)) $(id).value = S[k];
-  if ($('#bwRead')) { const O = penRun('outline'), A = penRun('all'); $('#bwRead').innerHTML = O.lines ? `DRAW BW: the outline alone ${fmt(O.mm / 1000, 1)} m, ≈ ${hm(O.seconds)}; every border ${A.lines} lines, ${fmt(A.mm / 1000, 1)} m, ≈ ${hm(A.seconds)} (est.).` : ''; }
-  $('#runList').innerHTML = P.map((q, i) => { const j = jarOf(q.pencil); return `${q.layer === 0 && !i ? `<li class="fg-sep">${j.ground ? 'Background · under the figure, first' : 'Under · the motion blur, first'}</li>` : ''}${q.layer === 1 && P[i - 1]?.layer === 0 ? `<li class="fg-sep">${jarOf(P[i - 1].pencil)?.ground ? 'The picture · over the dry background' : 'The picture · over the dry layer under'}</li>` : ''}${q.layer === 2 && P[i - 1].layer === 1 ? '<li class="fg-sep">Layer 2 · over the dry first layer</li>' : ''}${j.last && !jarOf(P[i - 1]?.pencil)?.last ? '<li class="fg-sep">Last · over the finished picture</li>' : ''}<li data-id="${esc(j.id)}" data-i="${i}" class="${only === j.id ? 'only' : ''}" title="${esc(j.name)}${j.was ? ` in place of ${esc(j.was.name)}` : ''}:${q.cells} cells, ${q.tracks} legs, ${fmt(q.mm / 1000, 1)} m of brush${q.fill ? `; ${FILL_SAY[q.fill]}` : ''}. A click shows its legs"><span class="no">${i + 1}</span><i class="sw" style="background:${j.hex}"></i><span class="nm">${esc(j.ground ? j.name.replace(/ · background$/, '') : j.name)}${j.was ? ` <em>${esc(j.was.name)}</em>` : ''}${j.code ? ` <em>${esc(j.code)}</em>` : ''}</span><span class="tg">${q.fill ? `${FILL_WORD[q.fill]} · ` : ''}${q.mm >= 1000 ? `${fmt(q.mm / 1000, 1)} m` : `${Math.round(q.mm)} mm`}</span>${JARS_ON ? `<button class="swap" data-swap="${esc(j.jar ?? j.id)}" title="🔄 Replace: paint ${esc(j.was?.name ?? j.name)} with one of your jars, or name the new jar you mixed for it" aria-label="Replace ${esc(j.name)}">🔄</button>` : ''}</li>`; }).join('');
+  if ($('#bwRead')) { const O = penRun('outline'), A = penRun('all'); $('#bwRead').innerHTML = O.lines ? `DRAW BW: the outline alone ${mmSay(O.mm)}, ≈ ${hm(O.seconds)}; every border ${A.lines} lines, ${mmSay(A.mm)}, ≈ ${hm(A.seconds)} (est.).` : ''; }
+  $('#runList').innerHTML = P.map((q, i) => { const j = jarOf(q.pencil); return `${q.layer === 0 && !i ? `<li class="fg-sep">${j.ground ? 'Background · under the figure, first' : 'Under · the motion blur, first'}</li>` : ''}${q.layer === 1 && P[i - 1]?.layer === 0 ? `<li class="fg-sep">${jarOf(P[i - 1].pencil)?.ground ? 'The picture · over the dry background' : 'The picture · over the dry layer under'}</li>` : ''}${q.layer === 2 && P[i - 1].layer === 1 ? '<li class="fg-sep">Layer 2 · over the dry first layer</li>' : ''}${j.last && !jarOf(P[i - 1]?.pencil)?.last ? '<li class="fg-sep">Last · over the finished picture</li>' : ''}<li data-id="${esc(j.id)}" data-i="${i}" class="${only === j.id ? 'only' : ''}" title="${esc(j.name)}${j.was ? ` in place of ${esc(j.was.name)}` : ''}:${q.cells} cells, ${q.tracks} legs, ${mmSay(q.mm)} of brush${q.fill ? `; ${FILL_SAY[q.fill]}` : ''}. A click shows its legs"><span class="no">${i + 1}</span><i class="sw" style="background:${j.hex}"></i><span class="nm">${esc(j.ground ? j.name.replace(/ · background$/, '') : j.name)}${j.was ? ` <em>${esc(j.was.name)}</em>` : ''}${j.code ? ` <em>${esc(j.code)}</em>` : ''}</span><span class="tg">${q.fill && !(DABS && q.fill === 'dabs') ? `${FILL_WORD[q.fill]} · ` : ''}${mmSay(q.mm)}</span>${JARS_ON ? `<button class="swap" data-swap="${esc(j.jar ?? j.id)}" title="🔄 Replace: paint ${esc(j.was?.name ?? j.name)} with one of your jars, or name the new jar you mixed for it" aria-label="Replace ${esc(j.name)}">🔄</button>` : ''}</li>`; }).join('');
   $('#jarsHint').textContent = two || P.some(q => q.layer === 0) ? `${P.length} lines, ${DABS ? paintsOf(PIC) : PIC.jars.length} jars, light to dark` : `${P.length}, light to dark`;
   $('#stats').textContent = `${PIC.w / 10} × ${PIC.h / 10} cm${PIC.frame ? ` · frame ${frameSize()} mm` : ''}`;
   jarsRead();
@@ -1342,7 +1344,7 @@ function readOf(id) {
     const out = `<b>${esc(PIC.title)}</b>, ${esc(PIC.sub)}: ${PIC.columns} columns ${fmt(PIC.pitch, 0)} mm apart, ${PIC.jars.length} jars, ${all.length} cells, ${all.reduce((a, q) => a + q.legs.length, 0)} legs.`
       + (n0 ? ` <b>Under first:</b> the ${DABS ? 'background' : 'motion blur'}, ${n0} lines, to dry before the picture.` : '') + (DABS ? ` Dabs: every leg a dab of its own, ≈ ${PIC.dab?.aim ?? 20} mm, the brush ${fmt(PIC.pitch, 0)} mm, a dip each, one stroke down, nothing after it; gap ${DAB_SAY.gap(dabGap())}, run +${S.dabRun} · +${S.dabRun} mm.` : '') + (DABS ? '' : ` Drops first: ${P.filter(q => q.fill === 'zone').length} zone lines, their drops on dips of their own, then one snake a cell and back; ${P.filter(q => q.fill === 'strokes').length} stroke lines, a dip a leg, each leg again the same way${P.some(q => q.fill === 'mixed') ? `; ${P.filter(q => q.fill === 'mixed').length} lines of both, each cell its own colour's` : ''}.`)
       + (two ? ` <b>Two layers:</b> ${n1} lines of the list, ≈ ${hm(R.seconds - t2)} (est.), the first layer to dry, then ${layer2Say(P)}, ≈ ${hm(t2)} (est.).` : ` One layer, ≈ ${hm(R.seconds)} (est.).`)
-      + ` ${fmt(R.mm / 1000, 1)} m of brush, ${R.dips} dips, the jars' changes by hand apart.`;
+      + ` ${mmSay(R.mm)} of brush, ${R.dips} dips, the jars' changes by hand apart.`;
     READS.set(id, out);
     return out;
   } finally { [PIC, SEQ] = was; }
@@ -1454,7 +1456,8 @@ const mmss = t => { t = Math.max(0, Math.round(t || 0)); return `${String(Math.f
 // to prepare a new jar"; "both thin: the first's sticks half as high, and the second the same, neat"): the line now — its jar — its paint done of its own, by the
 // steps' painted mm, its % where PAINTING was, and the time to its last step, the next jar's pause, by the steps left in it, as LEFT and the iPhone's remote count
 // them (pace_s). Nothing blinks (the owner, the same hour: "can the blinking go? with my ADHD it raises anxiety"). ▶ Play by its mm, the time the plan's; no run,
-// the first line's whole time
+// the first line's whole time. The jar's own LEFT and TOTAL in hours and minutes by it, NEXT under them (the owner, 2026-11-29, C18's 9.2 m: "in Progress we have no
+// time in hours and minutes — total and left for a single colour"): its steps by the runner's pace, as the run's LEFT
 let SPANS = null;
 function spansOf(blocks, rows) {
   if (SPANS?.blocks === blocks && SPANS.rows === rows) return SPANS;
@@ -1469,10 +1472,10 @@ function jarBar(o) {
   const S_ = spansOf(R.blocks, R.rows), w = S_.by.get(k);
   if (!w) return null;
   const whole = (w.last - w.first + 1) * sps;   // the line's time by its steps, the plan's seconds a step (est.)
-  if (Q) { const m = Q.spans?.[Q.n], f = m ? Math.max(0, Math.min(1, (Q.want - m[0]) / Math.max(1e-6, m[1] - m[0]))) : 0; return { f, left: whole * (1 - f) }; }   // ▶ Play: its mm, the time the plan's
-  if (!live) return { f: 0, left: whole };
+  if (Q) { const m = Q.spans?.[Q.n], f = m ? Math.max(0, Math.min(1, (Q.want - m[0]) / Math.max(1e-6, m[1] - m[0]))) : 0; return { f, left: whole * (1 - f), whole }; }   // ▶ Play: its mm, the time the plan's
+  if (!live) return { f: 0, left: whole, whole };
   const b = st.block, done = b < w.first ? 0 : b > w.last ? w.mm : S_.cum[b] ?? 0;
-  return { f: w.mm > 0 ? done / w.mm : (b - w.first) / Math.max(1, w.last - w.first + 1), left: Math.max(0, w.last + 1 - Math.max(b, w.first)) * sps };
+  return { f: w.mm > 0 ? done / w.mm : (b - w.first) / Math.max(1, w.last - w.first + 1), left: Math.max(0, w.last + 1 - Math.max(b, w.first)) * sps, whole };
 }
 const inMin = t => t < 60 ? 'under a min' : t < 3600 ? `${Math.round(t / 60)} min` : `${Math.floor(t / 3600)} h ${String(Math.round(t % 3600 / 60)).padStart(2, '0')}`;
 const lcdTime = t => (t || 0) < 3600 ? segments(mmss(t), 17) : `<span class="hm">${segments(String(Math.floor(t / 3600)), 17)}<span class="tu">h</span>${segments(String(Math.floor(t % 3600 / 60)).padStart(2, '0'), 17)}<span class="tu">min</span></span>`;
@@ -1509,15 +1512,15 @@ function lcd(st) {
   const list = all, at = pid ? list.findIndex(q => q.pencil === pid) : -1;   // the line's place in the whole list, a run from a later line too
   if (live || Q) markRun(at);
   if (live) { NOW = RUN_KEY === 'bw' ? { line: st.row ? contour(RUN_INFO?.bw).lines[st.row - 1] : null } : row?.mark ? {} : { cell: (RUN_KEY === 'repaint' ? RUN_INFO?.plan?.[0] : list[at])?.byCell[(cellNow ?? 1) - 1] }; kick(); }   // REPAINT's cells its own else if (NOW?.cell) { NOW = null; if (!Q) markRun(-1); kick(); }
-  const now = Q ? `${Q.q.mark ? `${Q.q.mark[0].toUpperCase()}${Q.q.mark.slice(1)}` : `Cell ${Q.q.num}${Q.q.idle ? ', idle' : ''}`} · ${fmt(pct / 100 * Q.metres / 1000, 1)} of ${fmt(Q.metres / 1000, 1)} m · est.` : waiting ? `❚❚ ${st.message}` : live && b?.home ? (RUN_KEY === 'home' ? 'HOME · the brush up, the carriage to home' : 'done · the carriage goes home, the brush off') : live && b?.wipe ? `${row?.label ?? ''} · the brush up to be wiped` : live && row && b?.dip ? `${row.label} · the dip in the cup` : live && row ? row.label + (RUN_KEY === 'bw' ? (st.brush_on ? ' · the pen on' : ' · the pen up') : st.brush_on ? ' · brush on' : ' · brush off') : PIC ? `${PIC.title} · ${fmt(P_.mm / 1000, 2)} m` : '';
+  const now = Q ? `${Q.q.mark ? `${Q.q.mark[0].toUpperCase()}${Q.q.mark.slice(1)}` : `Cell ${Q.q.num}${Q.q.idle ? ', idle' : ''}`} · ${mmSay(pct / 100 * Q.metres)} of ${mmSay(Q.metres)} · est.` : waiting ? `❚❚ ${st.message}` : live && b?.home ? (RUN_KEY === 'home' ? 'HOME · the brush up, the carriage to home' : 'done · the carriage goes home, the brush off') : live && b?.wipe ? `${row?.label ?? ''} · the brush up to be wiped` : live && row && b?.dip ? `${row.label} · the dip in the cup` : live && row ? row.label + (RUN_KEY === 'bw' ? (st.brush_on ? ' · the pen on' : ' · the pen up') : st.brush_on ? ' · brush on' : ' · brush off') : PIC ? `${PIC.title} · ${mmSay(P_.mm)}` : '';
   $('#lcd').innerHTML = `
-    <div class="lcd-top"><span>${state === 'live' || Q ? '▶ ' : state === 'paused' ? '❚❚ ' : ''}${state}${live && RUN_KEY ? ` · ${{ test: 'TEST', points: 'POINTS', home: 'HOME', drag: 'DRAG', bw: 'DRAW BW', repaint: 'REPAINT' }[RUN_KEY]}${st.trim ? ` ${sgn(st.trim)}` : ''}` : ''}</span><span>${Q ? `${fmt(pct / 100 * Q.metres / 1000, 2)} m` : live && st.blocks ? `step ${st.block + 1 + off}/${st.blocks + off}` : `${fmt(P_.mm / 1000, 2)} m`}</span></div>
+    <div class="lcd-top"><span>${state === 'live' || Q ? '▶ ' : state === 'paused' ? '❚❚ ' : ''}${state}${live && RUN_KEY ? ` · ${{ test: 'TEST', points: 'POINTS', home: 'HOME', drag: 'DRAG', bw: 'DRAW BW', repaint: 'REPAINT' }[RUN_KEY]}${st.trim ? ` ${sgn(st.trim)}` : ''}` : ''}</span><span>${Q ? `${mmSay(pct / 100 * Q.metres)}` : live && st.blocks ? `step ${st.block + 1 + off}/${st.blocks + off}` : `${mmSay(P_.mm)}`}</span></div>
     <div class="lcd-mid">
       <div class="lcd-big">${segments(String(Math.min(100, Math.floor(pct))).padStart(2, ' '), 46)}<span class="u">%</span></div>
       <div class="lcd-times"><span class="k">left</span>${lcdTime(left)}<span class="k">total</span>${lcdTime(total)}</div>
     </div>
     ${sticks(pct / 100)}
-    ${j ? `<div class="lcd-pencil"><i class="sw" style="background:${j.hex}"></i><span class="pt"><span class="pn">${esc(j.name)}</span><span class="pk">${J && (live || Q) ? `${Math.min(100, Math.floor(J.f * 100))} %` : live || Q ? 'painting' : 'first'} · ${Math.max(0, at) + 1}/${list.length}</span></span>${nx ? `<span class="nx"><span class="pk">${J ? `next · ${inMin(J.left)}` : 'next'}</span><span class="nn"><i style="background:${nx.hex}"></i><span>${esc(nx.name)}</span></span></span>` : `<span class="nx"><span class="pk">the last${J ? ` · ${inMin(J.left)}` : ''}</span></span>`}</div>${J ? `<div class="lcd-jar" title="${esc(j.name)}: ${Math.floor(J.f * 100)} % of its paint; ${nx ? `${esc(nx.name)} in ≈ ${inMin(J.left)} (est.)` : 'the last jar'}">${sticks(J.f)}</div>` : ''}` : ''}
+    ${j ? `<div class="lcd-pencil"><i class="sw" style="background:${j.hex}"></i><span class="pt"><span class="pn">${esc(j.name)}</span><span class="pk">${J && (live || Q) ? `${Math.min(100, Math.floor(J.f * 100))} %` : live || Q ? 'painting' : 'first'} · ${Math.max(0, at) + 1}/${list.length}</span></span><span class="nx">${J ? `<span class="pk jt"><span class="k">left</span> <b>${inMin(J.left)}</b></span><span class="pk jt"><span class="k">total</span> <b>${inMin(J.whole)}</b></span>` : ''}${nx ? `<span class="nn"><span class="k">next</span><i style="background:${nx.hex}"></i><span>${esc(nx.name)}</span></span>` : '<span class="pk">the last</span>'}</span></div>${J ? `<div class="lcd-jar" title="${esc(j.name)}: ${Math.floor(J.f * 100)} % of its paint; ${nx ? `${esc(nx.name)} in ≈ ${inMin(J.left)} (est.)` : 'the last jar'}">${sticks(J.f)}</div>` : ''}` : ''}
     <div class="lcd-now${waiting ? ' wait' : ''}">${now}</div>`;
 }
 async function watch() {

@@ -5,6 +5,12 @@ Machine measurements stay in RUBENS: `../Rubens/CALIBRATION.md`.
 
 ## Unreleased
 
+- **PROGRESS: the jar's own LEFT and TOTAL; every length in mm** (the owner, 2026-11-29, C18 running, `GOGH/Screenshot 2026-11-29 at 12.38.24 PM.png`: "in Progress
+  we have no time in hours and minutes — total and left for a single colour"; "metres and mm are not handy for me. It needs to be one thing. Maybe all in mm? Then I
+  will understand, 727 mm for C17 and 9200 mm for C18"). The jar's block: LEFT and TOTAL in h min by its steps at the runner's pace, NEXT and the next jar under
+  them (in place of "next · 2 h 01", the same time). THE JARS, the DRAG dialog, the LCD and its line: mm alone, on every tab of FORM-G's page; on GOGH the word
+  "dabs" off the jar rows (every line is dabs), the jar's number seen whole. Page only. Tested in headless Chrome.
+
 ## v.1.3.2 — 2026-11-29 · THE DABS: the gap and the run alone
 
 - **v.1.3.2** (the owner, 2026-11-29: "push it as v.1.3.2 — bugs fixed, the useless values removed from THE DABS, for a short annotation on GitHub"). By

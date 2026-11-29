@@ -836,6 +836,9 @@ html.night :is([data-tab="ccd"],[data-tab="bias"],[data-tab="loom"],[data-tab="i
 .lcd-pencil .nx .nn{display:flex;align-items:center;gap:5px}
 .lcd-pencil .pt .pk{overflow:hidden;text-overflow:ellipsis}
 .lcd-pencil .nx i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--lcd-ink)}
+.lcd-pencil .nx .jt{display:flex;gap:6px;justify-content:flex-end;opacity:1}
+.lcd-pencil .nx .jt b{font-weight:inherit}   /* the jar's own LEFT and TOTAL, h min (2026-11-29) */
+.lcd-pencil .nx .k{opacity:.7}
 .lcd-pencil.in .pt .pk{opacity:1;animation:pencilIn 1.2s steps(2) infinite}     /* put it in: blinking, as the LCD's own */
 @keyframes pencilIn{50%{opacity:.25}}
 /* PRISMA (2026-10-27): the pencils by the Tools, three columns, in the run's
