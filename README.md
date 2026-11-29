@@ -609,6 +609,8 @@ strokes! All of them drops of 2 cm, as on IMG_3377".
     on the panel they just make noise. We need to remove them and keep only RUN"): the screen's alone, they had drawn the paint 11.5 mm past every dab where the
     canvas showed 2 mm of white. A GEN-V picture now drawn as its plan and its RUN; a press test's card by its own preset (`dropNow`). **RUN** with a scale under
     it, as ELBOW LIVE · JAR's: a mark a step, the dab's length at it, the nib's 12 mm dab 4 … 20; its red dot while a DRAG or REPAINT runs (it is live).
+    **Width · screen off too**, the same day (the owner: "yes, remove it too"): a dab as wide as GEN-V approved the picture (its `look`), else its brush's — THE
+    DABS now the gap and the run alone, both the plan's.
 
 17b. **1 and ½, and the brush** (the owner, 2026-11-23, the evening: "maybe simply in stripes, as rgb-led.png … by the principle of 1 and ½ … if a headlight or
     some small detail, ½ a seed; if a fill as the bonnet, there 1 leg"; then: "can a vertical tools menu be made, with a brush? I marked here the seeds I want to

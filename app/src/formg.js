@@ -55,15 +55,16 @@ if (!S.travelV) { if (!(S.travel < 180)) S.travel = TRAVEL; S.travelV = 1; save(
 // GOGH's sliders (goghplan.js, DAB_UI; the owner, 2026-11-22): the gap and the run its plan's, the width its screen's, a brush's own (est.)
 // the gap a brush's own since 2026-11-22, the evening, as the width (the 2 mm's −0.2, the owner's): one gap before it, kept for the 3 and the 5 it was set on
 if (DABS) {
-  S.dabRun = dabRunOf(S.dabRun); S.dabWide = S.dabWide && typeof S.dabWide === 'object' ? S.dabWide : {}; S.dabGaps = S.dabGaps && typeof S.dabGaps === 'object' ? S.dabGaps : {};
+  S.dabRun = dabRunOf(S.dabRun); delete S.dabWide; S.dabGaps = S.dabGaps && typeof S.dabGaps === 'object' ? S.dabGaps : {};
   if (typeof S.dabGap === 'number') { S.dabGaps = { 3: S.dabGap, 5: S.dabGap, ...S.dabGaps }; delete S.dabGap; }
   delete S.dropTop; delete S.dropTip; delete S.drops; S.groundD = groundD(S.groundD);   // Drop · top and tip off the panel (2026-11-29): kept nowhere, into no journal
 }
 // the drop's top and tip, the screen's alone: no sliders since 2026-11-29 (the owner: "they are not shown on the canvas? Then being on the panel they just make
 // noise. We need to remove them and keep only RUN") — a GEN-V picture drawn as its plan and its RUN, 0 and 0; a press test's card by its preset, else DROP
 const dropNow = () => PIC?.drop ? { top: dropTopOf(PIC.preset?.top), tip: dropTipOf(PIC.preset?.tip) } : { top: 0, tip: 0 };
-// a brush's own in this browser first, else the picture's look as GEN-V approved it (genvpic.py's `look`, 2026-11-22: the bear's width 2.3), else the brush's
-const dabWide = () => dabWideOf(S.dabWide?.[PIC?.pitch] ?? PIC?.look?.wide, PIC?.pitch), dabGap = () => dabGapOf(S.dabGaps?.[PIC?.pitch] ?? PIC?.look?.gap, PIC?.pitch);
+// the width the picture's look as GEN-V approved it (genvpic.py's `look`, 2026-11-22: the bear's width 2.3), else the brush's; no slider since 2026-11-29 (the
+// owner, of Width · screen, the screen's alone: "yes, remove it too")
+const dabWide = () => dabWideOf(PIC?.look?.wide, PIC?.pitch), dabGap = () => dabGapOf(S.dabGaps?.[PIC?.pitch] ?? PIC?.look?.gap, PIC?.pitch);
 S.frames = Object.fromEntries(Object.entries(S.frames ?? {}).map(([k, f]) => [k, cleanFrame(f)]).filter(([, f]) => f));
 // THE WAND's selection (2026-11-28; its tool and REPAINT below): one colour's dabs, { pic, line, keys: Set(legKey) }, this browser's — out of S, which goes
 // into the journal with every run; REPAINT's own run's selection kept beside it, `run`, so a page opened during it finds its plan again
@@ -683,24 +684,23 @@ function setElbow(deg) {
   }, 120); }
 }
 $('#brushSl').oninput = e => setElbow(+e.target.value);
-// GOGH's sliders: the gap and the run into the plan (the next DRAG; a run on keeps its own), the width onto the screen
-const DAB_SAY = { gap: v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmt(Math.abs(v), 1)} mm`, wide: v => `${fmt(v, 1)} mm`, run: v => `${dabOf(PIC?.pitch).aim + 2 * v} mm` };   // a standard dab of the picture's brush with its run on
-const dabNow = k => k === 'gap' ? dabGap() : k === 'run' ? S.dabRun : dabWide();
+// GOGH's sliders: the gap and the run into the plan (the next DRAG; live during one by /run/swap) — the screen's own off the panel since 2026-11-29
+const DAB_SAY = { gap: v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmt(Math.abs(v), 1)} mm`, run: v => `${dabOf(PIC?.pitch).aim + 2 * v} mm` };   // a standard dab of the picture's brush with its run on
+const dabNow = k => k === 'gap' ? dabGap() : S.dabRun;
 function showDabs() {
   if (!DABS || !$('#gapSl')) return;
-  for (const k of ['gap', 'wide', 'run']) { const sl = $(`#${k}Sl`), v = dabNow(k); if (document.activeElement !== sl) sl.value = v; $(`#${k}Now`).textContent = DAB_SAY[k](v); }
+  for (const k of ['gap', 'run']) { const sl = $(`#${k}Sl`), v = dabNow(k); if (document.activeElement !== sl) sl.value = v; $(`#${k}Now`).textContent = DAB_SAY[k](v); }
   if ($('#runSay')) $('#runSay').textContent = `Run · a ${dabOf(PIC?.pitch).aim} mm dab`;   // the picture's brush's standard dab: 20, the 2 mm's 12
   // RUN's scale under it, as ELBOW LIVE · JAR's (the owner, 2026-11-29): a mark a step, the dab's length at it — the nib's 12 mm dab 4 … 20
   if ($('#runTicks')) { const [lo, hi, st] = DAB_UI.run, aim = dabOf(PIC?.pitch).aim, ts = []; for (let r = lo; r <= hi + 1e-9; r += st) ts.push(`<b>${aim + 2 * r}</b>`); $('#runTicks').innerHTML = ts.join(''); }
-  $('#dabRead').innerHTML = PIC ? `The brush <b>${fmt(PIC.pitch, 0)} mm</b>, the picture's (GEN-V cuts it for one). Gap ${DAB_SAY.gap(dabGap())} and run +${S.dabRun} · +${S.dabRun} mm: live during a DRAG, from the next dab; the width is the screen's alone (est.).` : '';
+  $('#dabRead').innerHTML = PIC ? `The brush <b>${fmt(PIC.pitch, 0)} mm</b>, the picture's (GEN-V cuts it for one). Gap ${DAB_SAY.gap(dabGap())} and run +${S.dabRun} · +${S.dabRun} mm: live during a DRAG, from the next dab.` : '';
 }
 function setDab(k, v) {
   if (!DABS) return;
   const was = dabNow(k);
-  const now = k === 'gap' ? dabGapOf(v, PIC?.pitch) : k === 'run' ? dabRunOf(v) : dabWideOf(v, PIC?.pitch);
+  const now = k === 'gap' ? dabGapOf(v, PIC?.pitch) : dabRunOf(v);
   if (now === was) return showDabs();
-  if (k === 'gap') S.dabGaps = { ...S.dabGaps, [PIC.pitch]: now }; else if (k === 'run') S.dabRun = now; else S.dabWide = { ...S.dabWide, [PIC.pitch]: now };
-  if (k === 'wide') { save(); showDabs(); kick(); return; }   // the screen's alone
+  if (k === 'gap') S.dabGaps = { ...S.dabGaps, [PIC.pitch]: now }; else S.dabRun = now;
   settle();
   if (lastSt && LIVE.includes(lastSt.state) && !swapLive(k)) warn(`${k === 'gap' ? 'Gap' : 'Run'}: from the next DRAG — the run on is not this page's DRAG.`);
 }

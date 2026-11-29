@@ -5,6 +5,9 @@ Machine measurements stay in RUBENS: `../Rubens/CALIBRATION.md`.
 
 ## Unreleased
 
+- **GOGH: Width · screen off the panel too** (the owner, 2026-11-29: "yes, remove it too"). A dab as wide as GEN-V approved the picture (its `look`), else its
+  brush's; THE DABS the gap and the run alone, both the plan's. Tested in headless Chrome.
+
 - **GOGH: Drop · top and Drop · tip off the panel; RUN with a scale** (the owner, 2026-11-29, the red GT at C16, `GOGH/IMG_3733.jpg`, the dabs of a column
   apart as "wagons": "they are not shown on the canvas? Then being on the panel they just make noise. We need to remove them and keep only RUN — and make it as
   ELBOW LIVE · JAR, with the scale below"). The two were the screen's alone (the GT's tip 11.5 mm drew the paint over the gaps the canvas shows); a GEN-V picture

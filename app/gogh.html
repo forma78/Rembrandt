@@ -191,7 +191,7 @@
         <button class="btn" id="btnHome" title="HOME: the brush up, the carriage back to home — the bottom left corner; when nothing runs">HOME</button>
       </div>
       <div class="toggles looks" id="views">
-        <button class="tog" data-view="picture" title="The painting: a GEN-V picture's every dab the nib's stone, as GEN-V drew it, as wide as Width, as long as the plan and its RUN; a test card's drops as its press test measured — no yellow (est.)">Picture</button>
+        <button class="tog" data-view="picture" title="The painting: a GEN-V picture's every dab the nib's stone, as GEN-V drew it, as wide as GEN-V approved it, as long as the plan and its RUN; a test card's drops as its press test measured — no yellow (est.)">Picture</button>
         <button class="tog" data-view="paint" title="PAINT: every dab as the brush lays it, its drop in its jar's colour, the plan's dab over it a hair of yellow — the drop against the plan">Paint</button>
         <button class="tog" data-view="drag" title="The dabs in their jars' colours, as wide as the brush, each its own">Drag</button>
         <button class="tog" id="btnPlay" title="The run as it will go, a jar after another, cell after cell, the screen above following it: how far, the time left (est.), the jar now and the next. A view: it moves nothing on the machine">▶ Play</button>
@@ -218,22 +218,19 @@
     </section>
     <!-- the dabs, another module (the same night: "and all these, another module") -->
     <section class="sec">
-      <h3>The dabs <span class="hint">gap · width · run</span> <button class="info" data-for="#dabRead" title="The brush, the gap and the run: what they do">i</button></h3>
+      <h3>The dabs <span class="hint">gap · run</span> <button class="info" data-for="#dabRead" title="The brush, the gap and the run: what they do">i</button></h3>
       <!-- the owner's sliders, 2026-11-22 ("three sliders on the principle of ELBOW LIVE · BRUSH … Oh, I need a fourth"): the brush GEN-V's, a picture's columns;
            here the gap and the run, live during a DRAG (rembrandt.py's /run/swap); the width the screen's alone (goghplan.js, DAB_UI) -->
       <div class="elbowlive dabsl" id="dabGap" title="Gap · dab to dab in a column: every dab half of it shorter at both ends, minus longer — the plan and the screen; live during a DRAG, from the next dab (rembrandt.py's /run/swap). 0.6 the hair GEN-V draws">
         <div class="elh"><span class="elk">Gap · dab to dab</span><span class="elv" id="gapNow">+0.6 mm</span></div>
         <div class="elrow"><button class="btn" data-dab="gap" data-step="-0.1" title="0.1 mm less: the dabs closer, then over each other">▼</button><input class="slider" type="range" id="gapSl" data-dab="gap" min="-0.6" max="0.6" step="0.1"><button class="btn" data-dab="gap" data-step="0.1" title="0.1 mm more between two dabs">▲</button></div>
       </div>
-      <div class="elbowlive dabsl" id="dabWide" title="Width · on the screen alone: how wide a dab will lie — the thickness of the paint and how much hangs on the brush decide it on the canvas, not this; Picture shows it (est.)">
-        <div class="elh"><span class="elk">Width · screen</span><span class="elv" id="wideNow">4.8 mm</span></div>
-        <div class="elrow"><button class="btn" data-dab="wide" data-step="-0.1" title="0.1 mm narrower on the screen">▼</button><input class="slider" type="range" id="wideSl" data-dab="wide" min="1" max="8" step="0.1"><button class="btn" data-dab="wide" data-step="0.1" title="0.1 mm wider on the screen">▲</button></div>
-      </div>
       <div class="elbowlive dabsl" id="dabRun" title="Run · the machine alone: the brush lands 1 mm earlier at a dab's top and lifts 1 mm later at its bottom a step, below 0 later and earlier — a 20 mm dab runs 12 … 28 (the 2 mm brush's 12: 4 … 20); the picture as it is; live during a DRAG, from the next dab">
         <div class="elh"><span class="elk" id="runSay">Run · a 20 mm dab</span><span class="elv" id="runNow">20 mm</span></div>
         <div class="elrow"><button class="btn" data-dab="run" data-step="-1" title="1 mm less at both ends: lands later, lifts earlier">▼</button><input class="slider" type="range" id="runSl" data-dab="run" min="-4" max="4" step="1"><button class="btn" data-dab="run" data-step="1" title="1 mm more at both ends: lands earlier, lifts later">▲</button></div>
         <div class="elticks"><i></i><span id="runTicks"><b>4</b><b>6</b><b>8</b><b>10</b><b>12</b><b>14</b><b>16</b><b>18</b><b>20</b></span><i></i></div>
       </div>
+      <!-- Width · screen off it too, the same day (the owner: "yes, remove it too"): a dab as wide as GEN-V approved the picture (its `look`), else its brush's -->
       <!-- Drop · top and Drop · tip, the screen's alone, off the panel since 2026-11-29 (the owner: "they are not shown on the canvas? Then being on the panel they
            just make noise. We need to remove them and keep only RUN"): a GEN-V picture drawn as its plan and its RUN, a press test's card by its own measure -->
       <p class="read" id="dabRead" hidden></p>
