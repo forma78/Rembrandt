@@ -694,7 +694,7 @@ function svgOf() {
   const paints = S.paints.map((q, i) => `${i + 1} ${q.hex}`).join(' · ');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">
-<!-- Rembrandt v.1.3.2 · ${esc(label())}; 1 unit = 1 mm; TRACE, each outline with its lap -->
+<!-- Rembrandt v.1.3.3 · ${esc(label())}; 1 unit = 1 mm; TRACE, each outline with its lap -->
 <desc>Paints in stock: ${esc(paints)}</desc>
 <metadata id="rembrandt-test">${meta}</metadata>
 <rect width="${W}" height="${H}" fill="#FCFBF8" stroke="#24221F" stroke-width="0.5"/>

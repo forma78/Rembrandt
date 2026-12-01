@@ -792,7 +792,7 @@ function svgOf() {
   const paints = S.paints.map((q, i) => `${i + 1} ${q.hex}`).join(' · ');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">
-<!-- Rembrandt v.1.3.2 · ${esc(label())}; 1 unit = 1 mm; TRACE, each outline with its lap -->
+<!-- Rembrandt v.1.3.3 · ${esc(label())}; 1 unit = 1 mm; TRACE, each outline with its lap -->
 <desc>Paints in stock: ${esc(paints)}</desc>
 <metadata id="rembrandt-test">${meta}</metadata>
 ${S.ground === 'gradient' ? `<defs><linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${S.groundTop}"/><stop offset="1" stop-color="${S.groundBottom}"/></linearGradient></defs>\n` : ''}<rect width="${W}" height="${H}" fill="${S.ground === 'gradient' ? 'url(#ground)' : S.ground === 'black' ? BLACK : '#FCFBF8'}" stroke="#24221F" stroke-width="0.5"/>

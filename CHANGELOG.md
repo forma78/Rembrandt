@@ -5,6 +5,10 @@ Machine measurements stay in RUBENS: `../Rubens/CALIBRATION.md`.
 
 ## Unreleased
 
+## v.1.3.3 — 2026-12-01 · F1: a racing track and RACING MOVE
+
+- **v.1.3.3** (the owner, 2026-12-01: "yes, it can be pushed as v.1.3.3, with a couple of words about F1"). The version on every tab.
+
 - **F1, the tab, and RACING MOVE** (the owner, 2026-12-01, the evening, F1 · 1 run on the 40 × 40: "I consider the test passed"; "the longest grooves when the
   nib went from the top down"; "the next stage, the filling, will break the navigation in GOGH. So I propose to make a separate tab F1 already — Picture, Paint,
   Drag, ▶ Play, and besides, a run for DRAG over the paint without a break, some RACING MOVE"). `app/f1.html` after LIB-V: GOGH's page, `data-tab="f1"`, its own
