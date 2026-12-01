@@ -4,6 +4,18 @@ The owner, 2026-11-22: "painting in strokes, like real painting"; "in GOGH we co
 difference: in GOGH there will be no long strokes! All of them drops of 2 cm, as on IMG_3377". The tab: `app/gogh.html`;
 its generator GEN-V, `app/genv.html`; the canon: README, "GOGH: a dab, a dip, nothing after it".
 
+## The red GT finished, on the wall (2026-12-01)
+
+`red-porsche-gt-race-car-2-70x100-4mm-19` on 70 × 100, the 4 mm nib, hung. The owner: "this is the final result of what we got with GOGH".
+
+| file | what it shows |
+|---|---|
+| `IMG_3844.jpg` | The canvas whole, square on, on a white wall: the GT's front in dabs as bricks, the wing and the mirrors in black, the yellow intakes, the edges ragged on the bare canvas. |
+| `IMG_3842.jpg` | The right half close, at an angle: the bonnet's reds in three shades, the headlight's greys and blacks, the yellow intake, the wing's dabs apart at its end. |
+| `IMG_3843.jpg` | The whole car at an angle from the left: the reds' volume, both headlights, the black splitter and its brown line. |
+
+The photos full size, off the owner's HEIC.
+
 ## Hungry dabs: the red GT at C13 (2026-11-28, Saturday evening)
 
 `red-porsche-gt-race-car-2-70x100-4mm-19` on 70 × 100, the 4 mm nib, its DRAG from line 12 (C12) since 17:25, at C13 (Jar 24) by 21:00. The owner: "if a run goes
