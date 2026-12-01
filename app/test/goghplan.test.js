@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GEN, formatOf, fieldOf, fitOf, bareMask, boxOf, binsOf } from '../src/genfplan.js';
-import { DAB, DAB_UI, DAB_BRUSH, dabOf, GENV_FORMATS, formatV, fieldV, wholeV, acrossV, MARGIN_UI, marginOf, dabsOf, stacksOf, sketchV, dabLeg, passesV, dabRunsOf, dabLine, fitV, dabOnScreen, dabGapOf, dabRunOf, dabWideOf, brushOf } from '../src/goghplan.js';
+import { DAB, DAB_UI, DAB_BRUSH, dabOf, GENV_FORMATS, formatV, fieldV, wholeV, acrossV, MARGIN_UI, marginOf, dabsOf, stacksOf, sketchV, dabLeg, passesV, dabRunsOf, dabLine, fitV, dabOnScreen, dabGapOf, dabRunOf, dabWideOf, brushOf, legOfWay, legKey } from '../src/goghplan.js';
 import { rowsOf, R3, FORMG } from '../src/formgplan.js';
 
 // a picture W × H px: a white ground, a red disc with a dark band across it, its left half lighter (genfplan.test.js's)
@@ -80,6 +80,22 @@ test('a dab on the machine: 3 mm in from its ends, top to bottom; the J3 gives t
   assert.deepEqual(dabLeg(7.5, 300, 294, { gap: 0 }), [[7.5, 298.5], [7.5, 295.5]], 'short: the shortest leg, in its middle');
   assert.deepEqual(dabLeg(7.5, 300, 280), [[7.5, 296.7], [7.5, 283.3]], 'the hair GEN-V drew, 0.3 off each end');
   assert.deepEqual(dabLeg(7.5, 300, 280, { gap: -0.6 }), [[7.5, 297.3], [7.5, 282.7]], 'squeezed: 0.3 longer at each end');
+});
+
+test('a turned dab (F1, 2026-12-01): the upright dab turned about its middle, anticlockwise, from its top end; 0 down, 90 right, 180 up', () => {
+  assert.deepEqual(dabLeg(7.5, 300, 280, { gap: 0 }, 90), [[0.5, 290], [14.5, 290]], 'to the right');
+  assert.deepEqual(dabLeg(7.5, 300, 280, { gap: 0 }, 180), [[7.5, 283], [7.5, 297]], 'up the picture');
+  assert.deepEqual(legOfWay([0, 0], [15, 0]), [7.5, 7.5, -7.5, 90]);
+  assert.deepEqual(legOfWay([10, 0], [10, -15]), [10, 0, -15], 'down: no angle, a leg as ever');
+  assert.deepEqual(legOfWay([0, 0], [0, 15]), [0, 15, 0, 180]);
+  assert.deepEqual(dabLeg(...legOfWay([0, 0], [15, 0]).slice(0, 3), { gap: 0 }, 90), [[3, 0], [12, 0]], 'its way from p to q, 3 mm in at each end');
+  assert.notEqual(legKey([7.5, 300, 280, 90]), legKey([7.5, 300, 280]));
+  // on the machine: as long as the upright one, along the other axis
+  const one = legs => ({ id: 't', w: 400, h: 400, pitch: 4, columns: 1, kind: 'dabs', box: [0, 0, 400, 400], jars: [{ id: 'c0', name: 'C1', hex: '#666666', coats: 1, cells: [{ n: 1, legs }] }] });
+  const J = { slack: R3.slack, j3: R3.j3, brush: dabRunsOf }, way = pic => { const m = rowsOf(pic, passesV(pic, { gap: 0, run: 0 }), R3.every, FORMG.lap, false, J).ps[0][0]; return [+Math.abs(m.b.x - m.a.x).toFixed(3), +Math.abs(m.b.y - m.a.y).toFixed(3)]; };
+  const up = way(one([[200, 210, 190]])), across = way(one([[200, 210, 190, 90]]));
+  assert.equal(Math.hypot(...up).toFixed(3), Math.hypot(...across).toFixed(3));
+  assert.deepEqual([up.indexOf(0), across.indexOf(0)].sort(), [0, 1], 'one along X, the other along Y');
 });
 
 test('the sliders: gap −0.6 … +0.6 by 0.1, run −4 … 4 by 1, the width on the screen 1 … 8 by 0.1, the brush 3, 4 or 5', () => {
@@ -441,7 +457,7 @@ test('the headlight v.2: his 13 jars as he set them by 🔄, a line each a layer
   const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
   const { GOGH_LIB, passesV } = await import('../src/goghplan.js');
   const pic = JSON.parse(fs.readFileSync(path.join(root, 'app/gogh/headlight-nib-20-v2.json'), 'utf8'));
-  assert.equal(GOGH_LIB[0], 'headlight-nib-20-v2');
+  assert.equal(GOGH_LIB[0], 'headlight-nib-20-v2', 'the first again: F1 · 1 on F1\'s page since 2026-12-01, the evening');
   const P = passesV(pic, { gap: 0.2, run: -1 }), name = q => pic.jars.find(j => j.id === q.pencil).name, one = P.filter(q => q.layer === 1 && !/^a\d+$/.test(q.pencil)).map(name), two = P.filter(q => q.layer === 2).map(name);
   assert.deepEqual(one, ['Jar 1', 'Jar 5', 'Jar 7', 'Jar 22', 'Jar 23', 'Jar 29', 'Jar 30', 'Jar 31', 'Jar 34', 'Jar 38', 'Jar 43', 'Black'], 'a line each');
   assert.equal(two[0], 'Jar 6');
@@ -449,6 +465,19 @@ test('the headlight v.2: his 13 jars as he set them by 🔄, a line each a layer
   assert.ok(xs.slice(1).every((x, i) => Math.abs(x - xs[i] - 4) < 1e-6), 'columns 4 mm apart');
   assert.ok(pic.nib && pic.preset.run === -1);
   assert.ok(P.every(q => q.byCell.every(c => c.stamp)), 'every jar a stamp, + ADD COLOR\'s too (2026-11-25: a1 had none, its bars 8 mm long past the dab)');
+});
+
+test('F1 · 1, the stroke on 40 × 40: a fan 0 … 90° first, then 28 + 28 dashes of 15 mm along the edges of the ribbon, every one a stamp on a dip of its own', async () => {
+  const fs = await import('node:fs'), path = await import('node:path'), { fileURLToPath } = await import('node:url');
+  const pic = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'f1', 'f1-stroke-40.json'), 'utf8'));
+  const { F1_LIB } = await import('../src/f1plan.js'), { GOGH_LIB } = await import('../src/goghplan.js');
+  assert.ok(F1_LIB.includes('f1-stroke-40') && !GOGH_LIB.includes('f1-stroke-40'), 'F1\'s, not GOGH\'s (2026-12-01, the evening)');
+  const legs = pic.jars[0].cells.map(c => c.legs[0]), P = passesV(pic, { gap: 0.2, run: 0 }), R = dabRunsOf(P);
+  assert.equal(legs.length, 63);
+  assert.deepEqual(legs.slice(0, 7).map(l => l[3] ?? 0), [0, 15, 30, 45, 60, 75, 90], 'the fan');
+  assert.ok(legs.every(l => Math.abs(l[1] - l[2] - 15) < 0.02), 'every dash 15 mm');
+  assert.ok(legs.slice(7).some(l => Math.abs(Math.abs(l[3] ?? 0) - 90) < 10), 'the turns along Y');
+  assert.equal(R.length, 63); assert.ok(R.every(r => r.dip && r.dab && !r.beyond), 'a dip each, a stamp');
 });
 
 // the nib's stone (the owner, 2026-11-24, the night: "trim the drops a little to the new nib … neat as mosaic stones"): a rounded rectangle 4.3 mm wide, the way's own

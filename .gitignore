@@ -83,6 +83,12 @@ FORM-G/generator/*.pkl
 /FORM-G/mickey*
 /FORM-G/image-1*
 /GEN-F/image-1*
+# F1 (2026-12-01): the cars' references, others' works, and the mock-up with them — on this Mac alone
+/F1/F1.png
+/F1/489615_6.jpg
+/F1/istockphoto-*
+# the owner's film of F1 · 1 on the machine, 132 MB — past GitHub's 100 MB: on this Mac alone (F1/README.md)
+/F1/Movie on *.mov
 # the crumpled cola can (2026-11-19): a brand's can, as Mickey's — on this Mac alone
 /app/formg/cola*
 /GEN-F/Crumpled Coca-Cola*

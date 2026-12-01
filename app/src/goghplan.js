@@ -39,6 +39,8 @@ import { seqOf, FORMG } from './formgplan.js';
 // test?"; Kuzya's "an enlarged headlight with a bit of the wing on 20 × 20"): for-LAB's crop in 1 and ½, columns 5 mm, every dab a stamp, two layers, preset
 // headlight-nib-20-v2 (the owner, 2026-11-23, the night: "make v.2 of the headlight … not changing the colours … we do not need so many shades for the test"; "no,
 // the other way, closer!"): his jars as he set them by 🔄, a line each, 13 jars; columns 4 mm apart
+// F1 · 1, the stroke (f1-stroke-40, run here 2026-12-01) on F1's own page since the same evening (f1plan.js, F1_LIB; the owner: "the next stage, the filling,
+// will break the navigation in GOGH. So I propose to make a separate tab F1 already")
 export const GOGH_LIB = ['headlight-nib-20-v2', 'headlight-nib-20', 'press-stamps-20', 'bear-led-30-3', 'bear-led-30-4', 'porsche-led-20-4', 'porsche-led-20-3', 'porsche-led-20-2', 'press-short-20', 'press-paints-20', 'press-lengths-20', 'orange-bear-20', 'orange-bear'];   // the library: a name here, its json and jpg in app/gogh/; this Mac's own pictures (gogh/local.json, gitignored) in front of it
 // mm, est.: aim, min, max — a dab's length (the owner: "drops of 2 cm"; IMG_3377's measure 13 … 17 mm off an 8 mm mark), the shortest a column's stretch is
 // cut into, the longest; crumb: a stretch of the picture shorter than this left bare; len: what a mm off `aim` costs, squared, in CIELAB ΔE² (a dab's
@@ -309,7 +311,7 @@ export function groundOf(pic) {
   }
   return out;
 }
-export const legKey = l => `${Math.round(l[0] * 100) / 100}|${Math.round(Math.max(l[1], l[2]) * 10) / 10}|${Math.round(Math.min(l[1], l[2]) * 10) / 10}`;
+export const legKey = l => `${Math.round(l[0] * 100) / 100}|${Math.round(Math.max(l[1], l[2]) * 10) / 10}|${Math.round(Math.min(l[1], l[2]) * 10) / 10}${l[3] ? `|${l[3]}` : ''}`;   // a turned leg its angle too (F1)
 // how many paints a picture asks for: its lines, a Layer 2's with its jar's
 export const paintsOf = pic => new Set(pic.jars.map(j => j.of ?? j.id)).size;
 
@@ -337,18 +339,35 @@ export function dabJ3(a, b, o = {}) {
   const k = Math.min(ELBOW_J3.early, ELBOW_J3.late, d), r3 = v => Math.round(v * 1000) / 1000;
   return { early: r3(ELBOW_J3.early - k), late: r3(ELBOW_J3.late - k) };
 }
-export function dabLeg(x, a, b, o = {}) {
+export function dabLeg(x, a, b, o = {}, ang = 0) {
   const trim = o.trim ?? DAB.trim, gap = dabGapOf(o.gap), run = dabRunOf(o.run), m = FORMG.minLeg, r3 = v => Math.round(v * 1000) / 1000;
   const top = Math.max(a, b) - gap / 2, bot = Math.min(a, b) + gap / 2, L = top - bot, c = (top + bot) / 2;
   const half = L < m + 2e-9 ? m / 2 : L / 2 - Math.max(0, Math.min(trim, (L - m) / 2));
   const h = isSeed(a, b, o) ? DAB_LEG / 2 : Math.max(DAB_LEG / 2, half + run);
-  return [[x, r3(c + h)], [x, r3(c - h)]];
+  const way = [[x, r3(c + h)], [x, r3(c - h)]];
+  return ang ? turnPts(way, x, c, ang).map(([u, v]) => [r3(u) || 0, r3(v) || 0]) : way;
+}
+// A dab turned (F1, 2026-12-01, the track's dashes along its edges, the owner: "first we lay a short dashed line of drop-strokes, 15 mm with a gap of 15 mm,
+// the inner and the outer"): a card's leg [x, a, b, ang] — the upright dab [x, a, b] turned `ang`° about its middle, anticlockwise on the picture (y up), so
+// 0 its way down the picture, 90 to the right, 180 up, −90 to the left; painted from its top end, turned, to its bottom end. Without `ang` a leg as ever.
+// Everything that reads a leg's x, top and bottom reads the upright one; its drawing and its way on the machine turned (turnLeg, dabLeg)
+export function turnPts(P, cx, cy, ang) {
+  if (!ang) return P;
+  const t = ang * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+  return P.map(([x, y]) => [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c]);
+}
+export const turnLeg = (l, P) => l[3] ? turnPts(P, l[0], (l[1] + l[2]) / 2, l[3]) : P;
+// a turned leg off its way: from p to q, mm on the picture → [x, a, b, ang], its middle and its length, `ang` as above
+export function legOfWay(p, q) {
+  const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy), r2 = v => Math.round(v * 100) / 100;
+  const cx = (p[0] + q[0]) / 2, cy = (p[1] + q[1]) / 2, ang = Math.round(Math.atan2(dx, -dy) * 1800 / Math.PI) / 10;
+  return ang ? [r2(cx), r2(cy + L / 2), r2(cy - L / 2), ang] : [r2(cx), r2(cy + L / 2), r2(cy - L / 2)];
 }
 // the list: FORM-G's (formgplan.js, seqOf) — every jar once, light to dark; a pass a jar, its cells as the picture has them, every leg a dab
 // o: { gap, run, trim } — the sliders'
 export function passesV(pic, o = {}) {
   return seqOf(pic).map(j => {
-    const byCell = j.cells.map((c, i) => { const so = { ...o, seed: pic.dab?.seed, seedJ3: pic.dab?.seedJ3, allSeeds: !!j.seeds }, legs = c.legs.map(([x, a, b]) => dabLeg(x, a, b, so)), j3 = c.legs.map(([, a, b]) => dabJ3(a, b, so)); return { num: i + 1, k: legs.length, legs, own: c.legs, ...(j3.some(Boolean) ? { j3 } : {}), ...(j.stamp || pic.nib ? { stamp: true } : {}), line: [], over: 0, end: 0, mm: legs.reduce((t, l) => t + Math.abs(l[1][1] - l[0][1]), 0) }; });
+    const byCell = j.cells.map((c, i) => { const so = { ...o, seed: pic.dab?.seed, seedJ3: pic.dab?.seedJ3, allSeeds: !!j.seeds }, legs = c.legs.map(([x, a, b, ang]) => dabLeg(x, a, b, so, ang)), j3 = c.legs.map(([, a, b]) => dabJ3(a, b, so)); return { num: i + 1, k: legs.length, legs, own: c.legs, ...(j3.some(Boolean) ? { j3 } : {}), ...(j.stamp || pic.nib ? { stamp: true } : {}), line: [], over: 0, end: 0, mm: legs.reduce((t, l) => t + Math.hypot(l[1][0] - l[0][0], l[1][1] - l[0][1]), 0) }; });
     return { pencil: j.id, layer: j.layer, fill: 'dabs', cells: byCell.length, byCell, tracks: byCell.reduce((a, q) => a + q.k, 0), rows: 0, rays: 0, rubs: 1, idle: false, strokes: [], mm: byCell.reduce((a, q) => a + q.mm, 0) };
   });
 }
@@ -396,7 +415,7 @@ export const idOfSketch = (name, format, pitch, k) => `${String(name).normalize(
 // last 💎: a canvas finished, the next one bare), not those in a frame (F: its cells counted by the frame), nor REPAINT's own (pass 'repaint').
 // → { by: Map(line id → Set(legKey of the card's dab)), runs, dips, read }
 export function paintedOf(text, pic, o = {}) {
-  const passes = passesV(pic), runsFrom = new Map(), by = new Map(), tab = o.tab ?? 'gogh';
+  const passes = passesV(pic), runsFrom = new Map(), by = new Map(), tabs = [o.tab ?? 'gogh'].flat();   // F1's: its own and GOGH's, where F1 · 1 ran
   const runsOf = from => runsFrom.get(from) ?? runsFrom.set(from, dabRunsOf(passes.slice(from))).get(from);
   let run = null, runs = 0, dips = 0, read = 0;
   for (const l of String(text ?? '').split('\n')) {
@@ -405,7 +424,7 @@ export function paintedOf(text, pic, o = {}) {
     let q; try { q = JSON.parse(l); } catch { continue; }
     if (start) {
       const from = Number.isInteger(q.from) ? q.from : 0;
-      run = q.tab === tab && q.pass === 'drag' && q.settings?.pic === pic.id && !q.frame && !(o.since && String(q.at) <= o.since) && from < passes.length ? { from, list: runsOf(from) } : null;
+      run = tabs.includes(q.tab) && q.pass === 'drag' && q.settings?.pic === pic.id && !q.frame && !(o.since && String(q.at) <= o.since) && from < passes.length ? { from, list: runsOf(from) } : null;
       if (run) runs++;
       continue;
     }

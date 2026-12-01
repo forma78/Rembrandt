@@ -2,7 +2,7 @@
 // copied here so that OPM-N stays as it was; no form to draw, no palette to choose, the brush fixed (the owner, 2026-11-06).
 import { STROKE_DROPS, FORMG, FORMG_LIB, OPMG_LIB, PRESS_OK, pointsOf, seqOf, passesOf, rowsOf, brushRuns, placeRange, framedPic, cleanFrame, R3, contourOf, PEN, MARKS, stripsOf, marksOf, withMarks, myJarsOf, withJars, CLASSIC, JAR_NAME } from './formgplan.js';
 import { deltaE } from './canon.js';
-import { GOGH_LIB, passesV, dabRunsOf, DAB_UI, dabOf, dabGapOf, dabRunOf, dabWideOf, dabOnScreen, dropOf, dropTopOf, dropTipOf, DROP, tileOf, groundOf, groundD, GROUND, legKey, cellsOf, paintsOf, paintedOf, wandOf, lassoOf, repaintPic } from './goghplan.js';
+import { GOGH_LIB, passesV, dabRunsOf, DAB_UI, dabOf, dabGapOf, dabRunOf, dabWideOf, dabOnScreen, dropOf, dropTopOf, dropTipOf, DROP, tileOf, groundOf, groundD, GROUND, legKey, cellsOf, paintsOf, paintedOf, wandOf, lassoOf, repaintPic, turnLeg, turnPts } from './goghplan.js';
 import { plotRun, DEFAULTS, homeBlocks, ELBOW_HOVER, ELBOW_UP, TAIL_MIN, handDip, landingCheck, handDipS } from './strokes.js';
 import { reach } from './machine.js';
 import { wipeBlocks, WIPE_NEW, machinePiece } from './inkaplan.js';
@@ -12,6 +12,7 @@ import { testPrefs } from './prefs.js';
 import { segments, sticks } from './lcd.js';
 import { lampSwitch } from './lamp.js';
 import { qrSvg } from './qr.js';
+import { F1_LIB, RACE, raceOf, ptsOf, partsOf, pieceOf } from './f1plan.js';
 import './ui.js';
 // a length always in mm, never m and mm side by side (the owner, 2026-11-29: "metres and mm are not handy for me. It needs to be one thing. Maybe all in mm?")
 const mmSay = v => `${Math.round(v || 0)} mm`;
@@ -24,11 +25,14 @@ const mmSay = v => `${Math.round(v || 0)} mm`;
 // this page with its own library, app/gogh/, made by GEN-V; every leg a dab, a run of its own on a dip of its own, nothing after it (goghplan.js, DABS)
 // LIB-V (2026-11-22, the evening, data-tab="libv"; the owner: "I press APPROVE … and the picture appears in Library-V"): LIB-G's for GOGH — GOGH's
 // pictures to look at, while it paints or not, nothing sent (VIEW); a picture GEN-V's APPROVE 🐾 put in shown at once (BroadcastChannel rembrandt.genv)
-const PAGE = document.body.dataset.tab, LIBV = PAGE === 'libv', TAB = PAGE === 'opmg' ? 'opmg' : PAGE === 'gogh' || LIBV ? 'gogh' : 'formg', CANON_RUN = TAB === 'opmg', VIEW = PAGE === 'libg' || LIBV, DABS = TAB === 'gogh';
+// F1 (2026-12-01, data-tab="f1"; the owner: "the next stage, the filling, will break the navigation in GOGH. So I propose to make a separate tab F1 already —
+// Picture, Paint, Drag, ▶ Play, and besides, a run for DRAG over the paint without a break, some RACING MOVE"): GOGH's page with its own library, app/f1/
+// (f1plan.js, F1_LIB), the track's asphalt and RACING MOVE (below); the brush (B) and the background (G) not yet — rembrandt.py writes a card into app/gogh/ alone
+const PAGE = document.body.dataset.tab, LIBV = PAGE === 'libv', F1 = PAGE === 'f1', TAB = PAGE === 'opmg' ? 'opmg' : F1 ? 'f1' : PAGE === 'gogh' || LIBV ? 'gogh' : 'formg', CANON_RUN = TAB === 'opmg', VIEW = PAGE === 'libg' || LIBV, DABS = TAB === 'gogh' || F1;
 const HOME = DABS ? 'GOGH' : 'FORM-G';   // the page a library to look at is of: its jars and its settings to start from
-const NAME = CANON_RUN ? 'OPM-G' : VIEW ? (LIBV ? 'LIB-V' : 'LIB-G') : DABS ? 'GOGH' : 'FORM-G', LIBRARY = [...(CANON_RUN ? OPMG_LIB : DABS ? GOGH_LIB : FORMG_LIB)];   // a copy: the local pictures go in front of it
+const NAME = CANON_RUN ? 'OPM-G' : VIEW ? (LIBV ? 'LIB-V' : 'LIB-G') : F1 ? 'F1' : DABS ? 'GOGH' : 'FORM-G', LIBRARY = [...(CANON_RUN ? OPMG_LIB : F1 ? F1_LIB : DABS ? GOGH_LIB : FORMG_LIB)];   // a copy: the local pictures go in front of it
 const FORMG_KEEP = 'rembrandt.formg.v02';
-const $ = s => document.querySelector(s), KEEP = CANON_RUN ? 'rembrandt.opmg.v01' : VIEW ? (LIBV ? 'rembrandt.libv.v01' : 'rembrandt.libg.v01') : DABS ? 'rembrandt.gogh.v01' : FORMG_KEEP, OPMN_KEEP = 'rembrandt.opmn.v01', LIVE = ['running', 'stopping', 'pausing', 'paused'];
+const $ = s => document.querySelector(s), KEEP = CANON_RUN ? 'rembrandt.opmg.v01' : VIEW ? (LIBV ? 'rembrandt.libv.v01' : 'rembrandt.libg.v01') : F1 ? 'rembrandt.f1.v01' : DABS ? 'rembrandt.gogh.v01' : FORMG_KEEP, OPMN_KEEP = 'rembrandt.opmn.v01', LIVE = ['running', 'stopping', 'pausing', 'paused'];
 const PRESS_MIN = -4, PRESS_MAX = 8, GESSO = '#FBFAF7';   // GESSO: the canvas, white (2026-11-16)   // as OPM-N's brush
 const TRAVEL = 100;   // the carriage's travel with the brush up, mm/s: see where S is read
 const fmt = (v, d = 1) => Number(v).toFixed(d), sgn = v => `${v >= 0 ? '+' : '−'}${fmt(Math.abs(v), 1)}°`, esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -38,7 +42,10 @@ const S = { pic: LIBRARY[0], view: 'picture', speed: 25, penSpeed: PEN.speed, di
 const nums = o => ({ ...(Number.isFinite(o.pspeed) ? { speed: o.pspeed } : {}), ...(Number.isFinite(o.dipEvery) ? { dipEvery: o.dipEvery } : {}), ...(Number.isFinite(o.dipLap) ? { dipLap: o.dipLap } : {}), ...(Number.isFinite(o.idleOver) ? { over: o.idleOver } : {}), ...(Number.isFinite(o.wipe) ? { wipe: o.wipe } : {}), ...(Number.isFinite(o.brushPress) ? { press: o.brushPress } : {}), ...(Number.isFinite(o.travel) ? { travel: o.travel } : {}), ...(Number.isFinite(o.tail) ? { tail: o.tail } : {}) });
 try {                                                                                 // a first visit: the brush as it is tuned on OPM-N
   // LIB-G: the brush, the canvas's place and the frames FORM-G's as they are now, so its numbers are FORM-G's; only the picture and the view its own
-  const mine = JSON.parse(localStorage.getItem(KEEP) || 'null'), base = VIEW ? JSON.parse(localStorage.getItem(LIBV ? 'rembrandt.gogh.v01' : FORMG_KEEP) || 'null') : mine;
+  // F1's first visit: GOGH's as they are — the brush, the press, the sliders, and the canvas's place of F1 · 1, run there: the RACING MOVE on its dashes
+  const gogh = F1 && !localStorage.getItem(KEEP) ? JSON.parse(localStorage.getItem('rembrandt.gogh.v01') || 'null') : null;
+  if (gogh) for (const k of ['pic', 'view', 'runPic', 'runKey', 'runFrom', 'runCut']) delete gogh[k];
+  const mine = JSON.parse(localStorage.getItem(KEEP) || 'null'), base = VIEW ? JSON.parse(localStorage.getItem(LIBV ? 'rembrandt.gogh.v01' : FORMG_KEEP) || 'null') : mine ?? gogh;
   const opmn = base ? null : JSON.parse(localStorage.getItem(OPMN_KEEP) || 'null');
   Object.assign(S, base ?? nums(opmn ?? {}), VIEW && mine ? { ...(mine.pic ? { pic: mine.pic } : {}), ...(mine.view ? { view: mine.view } : {}) } : {});
 } catch { }
@@ -48,6 +55,7 @@ const save = () => { try { localStorage.setItem(KEEP, JSON.stringify(S)); } catc
 const R3RUN = CANON_RUN ? {} : { slack: R3.slack, j3: R3.j3, ...(DABS ? { brush: dabRunsOf } : {}) };   // GOGH's: its dabs in brushRuns' place, the J3 on them
 if (!CANON_RUN && !S.r3) { if (S.dipEvery === FORMG.every) S.dipEvery = R3.every; S.r3 = 1; save(); }
 if (!Number.isFinite(S.penSpeed)) S.penSpeed = PEN.speed;
+if (F1 && !Number.isFinite(S.race)) S.race = RACE.speed;   // RACING MOVE's speed, mm/s (f1plan.js, est.)
 if ((S.view === 'contour' || S.view === 'paint') && !document.querySelector(`[data-view="${S.view}"]`)) S.view = 'picture';   // DRAW BW and its Contour view gone from FORM-G (2026-11-16)
 // the carriage's travel, the brush up (the owner, 2026-11-10, the X belt slipped "with a crack" several times and the headlights came out in the canvas's middle:
 // the run's first move, home to the top of a 70 × 100, ~830 mm at the 180 mm/s FORM-G had taken from OPM-N, the jar on the carriage; "we must lower it"):
@@ -297,6 +305,54 @@ $('#btnRepaint')?.addEventListener('click', async () => {
     logOf({ pass: 'repaint', settings: setNow(), cup: dipCup(), travel: S.travel, full: R.blocks.length, estimate_s: Math.round(R.seconds),
       remote: { colours: [{ name: j?.name ?? sel.line, hex: j?.hex ?? '#7F7F7F', code: j?.code || '', cells: R.passes[0].cells, n: 1, of: 1 }], rows: R.rows.map(q => ({ c: q.pass, cells: q.cells ?? [] })) },
       repaint: { line: sel.line, name: j?.name ?? sel.line, dabs: R.dabs, keys: list } }));
+});
+
+// ---------- RACING MOVE: F1's, the brush down along the track from its start to its end (2026-12-01; f1plan.js, raceOf) ----------
+// No dip, no jar (the owner's answer: "without a dip" — the brush drags the asphalt he laid by hand, still wet); a snake of lanes ("a snake by the lanes"):
+// the brush lands once, at the first lane's start, and lifts once, at the last's end — one row, its turns arcs; pressed at ELBOW LIVE · BRUSH, at its own
+// speed (Speed · race). As DRAW BW, with the cup at hand the elbow up into its fork and the shoulder to 0 first. Its own pass in the journal, 'race', so
+// FROM THE BREAK and the wand read none of it. The whole picture only, not a frame's piece
+const RACES = new Map();
+function raceRun() {
+  const T = trackNow();
+  if (!T) return EMPTY;
+  const c = dipCup(), key = JSON.stringify([pk(), S.race, S.travel, S.tail, S.press, hereNow(), !!c.hand]);
+  if (RACES.has(key)) return RACES.get(key);
+  const W = raceOf(T);
+  if (!W) return EMPTY;
+  const o = { cw: PIC.w, ch: PIC.h }, row = partsOf(W.way).map(g => ({ ...machinePiece(g, o), tilt: 0, row: 1 }));
+  const r = plotRun({ ...DEFAULTS, speed: S.race, travel: S.travel, tail: S.tail, lift: true, ink: false, snake: false, pause: false, press: S.press, hover: ELBOW_HOVER, here: hereNow(), rows: 1 }, [{ key: 'RACE', ps: [row], why: null }]);
+  const H = c.hand ? handDip(c, 0) : null, blocks = H ? [{ ...H[0], dip: false }, { ...H[5], dip: false }, ...r.blocks.slice(1)] : r.blocks;
+  const out = { key, ...r, blocks, rows: [{ label: `RACING MOVE · ${W.lanes} lanes`, cells: [] }], mm: W.mm, lanes: W.lanes, pitch: W.pitch, passes: [] };
+  if (RACES.size > 4) RACES.clear();
+  RACES.set(key, out);
+  return out;
+}
+function askRace(R) {
+  const box = $('#raceAsk');
+  $('#raceAskText').textContent = `No dip: the brush drags the asphalt laid by hand — still wet? ${R.lanes} lanes ${fmt(R.pitch, 0)} mm apart, a snake, the brush down from the first lane's start to the last's end: ${mmSay(R.mm)}, ${hms(R.seconds)} at ${fmt(S.race, 0)} mm/s, pressed at ${sgn(S.press)} (est.).`;
+  box.hidden = false; $('#raceGo').focus();
+  return new Promise(ok => {
+    const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(false); } };
+    const end = v => { box.hidden = true; removeEventListener('keydown', key, true); ok(v); };
+    addEventListener('keydown', key, true);
+    $('#raceGo').onclick = () => end(true); $('#raceNo').onclick = () => end(false);
+    box.onclick = e => { if (e.target === box) end(false); };
+  });
+}
+$('#btnRace')?.addEventListener('click', async () => {
+  await loadInk();
+  if (!PIC) return;
+  if (lastSt && LIVE.includes(lastSt.state)) return warn('RACING MOVE: a run is on — STOP it first.');
+  if (!trackNow()) return warn(S.frames[S.pic] ? 'RACING MOVE: the whole picture only — take the frame away (F).' : 'RACING MOVE: this picture has no track.');
+  const R = raceRun();
+  if (!R.blocks.length) return warn('RACING MOVE: nothing to run.');
+  if (R.fault) return warn(`Not run: the plan is wrong — ${R.fault}.`);
+  if (walls(R)) return warn(walls(R));
+  if (!await askRace(R)) return;
+  RUN_PRESS = S.press; save(); showKeys(); kick();
+  await start('race', R.blocks, { seconds: R.seconds, rows: R.rows, passes: [], from: 0 },
+    logOf({ pass: 'race', settings: setNow(), travel: S.travel, full: R.blocks.length, estimate_s: Math.round(R.seconds), race: { lanes: R.lanes, pitch: R.pitch, speed: S.race, mm: Math.round(R.mm), dip: false } }));
 });
 
 // ---------- FROM THE BREAK ----------
@@ -781,7 +837,12 @@ const ownLegs = P => { const j = jarOf(P.pencil), own = PIC.jars.find(q => q.id 
 const veil = P => { const f = focusLine(); return !f || tool === 'ground' || f === P.pencil ? 1 : 0.15; };   // the background's brush: the figure seen whole, whatever the jar chosen; the wand: its selection's colour
 function masterPath(legs) {                                                           // mm, the canvas's own, up
   const w = dabWide(), r = w / 2, path = new Path2D();
-  for (const [x, a, b] of legs) { const [t, u] = dabOnScreen(Math.max(a, b), Math.min(a, b), dabGap(), w); path.moveTo(x + r, t); path.arc(x, t, r, 0, Math.PI); path.lineTo(x - r, u); path.arc(x, u, r, Math.PI, 2 * Math.PI); path.closePath(); }
+  for (const [x, a, b, ang] of legs) {
+    const [t, u] = dabOnScreen(Math.max(a, b), Math.min(a, b), dabGap(), w);
+    if (!ang) { path.moveTo(x + r, t); path.arc(x, t, r, 0, Math.PI); path.lineTo(x - r, u); path.arc(x, u, r, Math.PI, 2 * Math.PI); path.closePath(); continue; }
+    const P = [...Array.from({ length: 9 }, (_, i) => [x + r * Math.cos(Math.PI * i / 8), t + r * Math.sin(Math.PI * i / 8)]), ...Array.from({ length: 9 }, (_, i) => [x - r * Math.cos(Math.PI * i / 8), u - r * Math.sin(Math.PI * i / 8)])];
+    turnPts(P, x, (a + b) / 2, ang).forEach(([p, q], i) => i ? path.lineTo(p, q) : path.moveTo(p, q)); path.closePath();   // a turned dab (F1): its pill turned about its middle
+  }
   return path;
 }
 // a jar's drops and masters as paths in mm, made once for the plan and the sliders as they are, drawn at any zoom by the canvas's own transform: a picture of
@@ -805,9 +866,10 @@ const shade = (hex, f = 0.7) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex
 // every stone of it outlined, a hair, over its own fill — white on white, else it is not seen — and while its brush is down as it will lie (GROUND_LIVE)
 const shapeOpts = () => ({ gap: dabGap(), run: S.dabRun, ...dropNow(), wide: PIC.drop ? PIC.dropWide ?? (PIC.pitch > 2 ? DROP_W * PIC.pitch / 2 : undefined) : dabWide(), seed: PIC.dab?.seed, seedJ3: PIC.dab?.seedJ3, nib: PIC.nib });
 const shapeOf = (x, a, b, o) => PIC.drop ? dropOf(x, a, b, o) : tileOf(x, a, b, o);
+const legShape = (l, o) => turnLeg(l, shapeOf(l[0], l[1], l[2], o));                // a leg's shape, turned with it (F1's [x, a, b, ang])
 function shapesPath(legs, o) {
   const q = new Path2D();
-  for (const [x, t, b] of legs) { shapeOf(x, t, b, o).forEach(([u, v], i) => i ? q.lineTo(u, v) : q.moveTo(u, v)); if (!PIC.drop) q.closePath(); }
+  for (const l of legs) { legShape(l, o).forEach(([u, v], i) => i ? q.lineTo(u, v) : q.moveTo(u, v)); if (!PIC.drop) q.closePath(); }
   return q;
 }
 function drawDrops(c, hair = false) {
@@ -848,6 +910,7 @@ function draw() {
   // the canvas white, gesso (the owner, 2026-11-16: "why is our ground cream on FORM-G? I take a canvas, the gesso there is white"): OPM-N's and GEN-F's white
   g.fillStyle = GESSO; g.fillRect(sx(0), sy(PIC.h), PIC.w * K, PIC.h * K);
   g.strokeStyle = 'rgba(36,34,31,.35)'; g.lineWidth = 1; g.strokeRect(sx(0), sy(PIC.h), PIC.w * K, PIC.h * K);
+  if (F1 && !PLAY && S.view !== 'drag') drawAsphalt(g);
   if (PLAY) { g.drawImage(PLAY.cv, sx(0), sy(PIC.h), PIC.w * K, PIC.h * K); }
   else if (DABS && S.view === 'picture') drawDabs(g);
   else if (DABS && S.view === 'paint') drawDrops(g, true);
@@ -857,6 +920,7 @@ function draw() {
   } else if (S.view === 'contour') drawContour(g);
   else if (DABS && PIC.drop && S.view === 'drag') drawMasters(g);
   else drawLegs(g, plan());
+  if (F1 && !PLAY) drawRace(g);
   drawSel(g);
   drawMarks(g);
   if (SHOW_PTS) drawPoints(g);
@@ -878,6 +942,33 @@ function draw() {
   if (NOW?.cell) { g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = Math.max(2, 1.6 * K); g.strokeStyle = '#EB7A25'; legsPath(g, NOW.cell); g.stroke(); }
   // ▶ Play's brush, a ring in its jar's colour, orange on the idle run
   if (PLAY?.tip) { g.fillStyle = PLAY.q.hex; g.strokeStyle = PLAY.q.idle ? '#EB7A25' : '#24221F'; g.lineWidth = PLAY.q.idle ? 2.5 : 1.5; g.beginPath(); g.arc(sx(PLAY.tip[0]), sy(PLAY.tip[1]), 5, 0, 7); g.fill(); g.stroke(); }
+}
+// F1's track (f1plan.js): on Picture and Paint the asphalt the owner lays by hand between the dashes, the ribbon its width along its middle line; over it on
+// Picture the grooves RACING MOVE leaves (est.), on Drag its way, a red hair, its start a dot; during it the way orange
+const ASPHALT = '#AEACA8';   // his grey, acrylic with pouring medium: the screen's guess (est.)
+let TRACK_PTS = null;
+const trackNow = () => F1 && PIC?.track && !S.frames[S.pic] ? PIC.track : null;
+function trackPts() {
+  const T = trackNow();
+  if (!T) return null;
+  if (TRACK_PTS?.key !== pk()) { const W = raceOf(T); TRACK_PTS = { key: pk(), mid: ptsOf(T.way.map(pieceOf)), race: W ? ptsOf(W.way) : null }; }
+  return TRACK_PTS;
+}
+function drawAsphalt(g) {
+  const T = trackNow(), P = trackPts();
+  if (!P) return;
+  g.save(); g.strokeStyle = ASPHALT; g.lineWidth = T.wide * K; g.lineCap = 'butt'; g.lineJoin = 'round'; linePath(g, P.mid); g.stroke(); g.restore();
+}
+function drawRace(g) {
+  const P = trackPts(), live = lastSt && LIVE.includes(lastSt.state) && RUN_KEY === 'race';
+  if (!P?.race || !(live || S.view === 'drag' || S.view === 'picture')) return;
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  if (live) { g.strokeStyle = '#EB7A25'; g.lineWidth = Math.max(2, 1.2 * K); }
+  else if (S.view === 'drag') { g.strokeStyle = 'rgba(196,40,30,.8)'; g.lineWidth = 1.2; }
+  else { g.strokeStyle = 'rgba(70,68,64,.32)'; g.lineWidth = Math.max(0.6, 0.9 * K); }
+  linePath(g, P.race); g.stroke();
+  if (live || S.view === 'drag') { const [x, y] = P.race[0]; g.fillStyle = g.strokeStyle; g.beginPath(); g.arc(sx(x), sy(y), 4, 0, 7); g.fill(); }
+  g.restore();
 }
 // MARKS on the screen: every strip the paper to tape there, its cells' grid, and on Drag every line's marks in its jar's colour, as wide as the brush
 // the outermost points, green crosses, while the pointer is on POINTS (his own green crosses, mickey-1.png)
@@ -983,7 +1074,7 @@ addEventListener('keydown', e => {
 const BRUSH_R = 1.5;   // mm (est.)
 let tool = 'hand', stroke = null;
 const UNDO = [], gTools = $('#gTools');
-function setTool(t) { tool = DABS && gTools && (t === 'brush' || t === 'ground' || (t === 'wand' && !VIEW)) ? t : 'hand'; if (tool === 'wand') paintedLoad(); gTools?.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === tool)); cv.classList.toggle('brush', tool !== 'hand'); groundShow(); kick(); }
+function setTool(t) { tool = DABS && gTools && (((t === 'brush' || t === 'ground') && !F1) || (t === 'wand' && !VIEW)) ? t : 'hand'; if (tool === 'wand') paintedLoad(); gTools?.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === tool)); cv.classList.toggle('brush', tool !== 'hand'); groundShow(); kick(); }
 gTools?.addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (b) setTool(b.dataset.tool); });
 addEventListener('keydown', e => {
   if (!gTools || e.target.closest?.('input, select, textarea') || !$('#drawAsk').hidden) return;
@@ -1128,7 +1219,7 @@ async function paintedLoad(fresh = false) {
     let text = null;
     try { const r = await fetch('/logs/runs.jsonl', { cache: 'no-store' }); if (r.ok) text = await r.text(); } catch { }
     const gems = GEMS[id] ?? [];                                                      // since the last 💎: a canvas finished, the next one bare
-    PAINTED = text == null ? { pic: id, none: true } : { pic: id, ...paintedOf(text, LIB[id], { since: gems.length ? gems.at(-1).at : null }) };
+    PAINTED = text == null ? { pic: id, none: true } : { pic: id, ...paintedOf(text, LIB[id], { since: gems.length ? gems.at(-1).at : null, tab: F1 ? ['f1', 'gogh'] : 'gogh' }) };
     paintedAt = Date.now(); paintedBusy = null; kick();
     return PAINTED;
   })();
@@ -1211,7 +1302,7 @@ function cardJpg(pic) {
   const k = 600 / Math.max(pic.w, pic.h), c = document.createElement('canvas'); c.width = Math.round(pic.w * k); c.height = Math.round(pic.h * k);
   const g = c.getContext('2d'); g.fillStyle = GESSO; g.fillRect(0, 0, c.width, c.height); g.lineJoin = 'round'; g.lineWidth = 1.6;
   const o = { gap: pic.look?.gap ?? 0.2, run: 0, seed: pic.dab?.seed, seedJ3: pic.dab?.seedJ3, wide: pic.drop ? pic.dropWide : dabWideOf(pic.look?.wide, pic.pitch), nib: pic.nib, top: pic.preset?.top, tip: pic.preset?.tip }, shape = pic.drop ? dropOf : tileOf;
-  const paths = seqOf(pic).map(j => { const p = new Path2D(), oj = { ...o, allSeeds: !!j.seeds }; for (const q of j.cells) for (const [x, a, b] of q.legs) shape(x, a, b, oj).forEach(([u, v], i) => i ? p.lineTo(u * k, (pic.h - v) * k) : p.moveTo(u * k, (pic.h - v) * k)); return { p, hex: j.hex }; });
+  const paths = seqOf(pic).map(j => { const p = new Path2D(), oj = { ...o, allSeeds: !!j.seeds }; for (const q of j.cells) for (const l of q.legs) turnLeg(l, shape(l[0], l[1], l[2], oj)).forEach(([u, v], i) => i ? p.lineTo(u * k, (pic.h - v) * k) : p.moveTo(u * k, (pic.h - v) * k)); return { p, hex: j.hex }; });
   if (pic.drop || pic.nib) for (const { p, hex } of paths) { g.strokeStyle = shade(hex); g.stroke(p); }
   for (const { p, hex } of paths) { g.fillStyle = hex; g.fill(p); }
   return c.toDataURL('image/jpeg', 0.9);
@@ -1258,7 +1349,7 @@ $('#btnPlay').onclick = () => {
     Q.want = u < 1 ? mm * u * u : mm;
     while (Q.i < list.length && list[Q.i].from <= Q.want) {
       const q = list[Q.i], f = Math.min(1, (Q.want - q.from) / (q.to - q.from)), p = [q.a[0] + (q.b[0] - q.a[0]) * f, q.a[1] + (q.b[1] - q.a[1]) * f], o = Q.at ?? q.a;
-      if (q.dab) { if (f >= 1) { c.fillStyle = q.hex; c.beginPath(); if (q.own) shapeOf(...q.own, q.o).forEach(([u, v], i) => { if (i) c.lineTo(u * s, (PIC.h - v) * s); else c.moveTo(u * s, (PIC.h - v) * s); }); else c.ellipse((q.a[0] + q.b[0]) / 2 * s, (PIC.h - (q.a[1] + q.b[1]) / 2) * s, PIC.pitch * 0.6 * s, (Math.abs(q.b[1] - q.a[1]) / 2 + PIC.pitch * 0.3) * s, 0, 0, 7); c.fill(); } }   // a dab as Picture draws it (2026-11-25; an ellipse before)
+      if (q.dab) { if (f >= 1) { c.fillStyle = q.hex; c.beginPath(); if (q.own) legShape(q.own, q.o).forEach(([u, v], i) => { if (i) c.lineTo(u * s, (PIC.h - v) * s); else c.moveTo(u * s, (PIC.h - v) * s); }); else c.ellipse((q.a[0] + q.b[0]) / 2 * s, (PIC.h - (q.a[1] + q.b[1]) / 2) * s, PIC.pitch * 0.6 * s, (Math.abs(q.b[1] - q.a[1]) / 2 + PIC.pitch * 0.3) * s, 0, 0, 7); c.fill(); } }   // a dab as Picture draws it (2026-11-25; an ellipse before)
       else if (!q.idle) { c.strokeStyle = q.hex; c.beginPath(); c.moveTo(o[0] * s, (PIC.h - o[1]) * s); c.lineTo(p[0] * s, (PIC.h - p[1]) * s); c.stroke(); }
       Q.q = q; Q.tip = p;
       if (f < 1) { Q.at = p; break; }
@@ -1418,7 +1509,7 @@ for (const [id, k, lo, hi] of [['#fSpeed', 'speed', 5, 120], ['#fEvery', 'dipEve
 // carriage's travel the page's own (S), from the next DRAG; the dip's shoulder (swing, °/s) and its time in the paint (dwell, s) INK-Y's own, ink.json by
 // /ink as INK-Y writes it, so every tab dips alike — not while a run is on (rembrandt.py's own dips read it). The elbow turns at the firmware's own, ≈ 53°/s
 // the elbow's in a dip (2026-11-22: "220 is the ceiling … test 70, then step by step"): none at first, the firmware's own down and ELBOW_UP_SPEED, 28, up — shown 28
-const BRUSH_SL = { speed: [5, 120, 1, 'mm/s'], travel: [20, 180, 5, 'mm/s'], swing: [SWING_MIN, SWING_MAX, 5, '°/s'], elbow: [ELBOW_V_MIN, ELBOW_V_MAX, 5, '°/s'], dwell: [0, 3, 0.1, 's'] };
+const BRUSH_SL = { speed: [5, 120, 1, 'mm/s'], travel: [20, 180, 5, 'mm/s'], swing: [SWING_MIN, SWING_MAX, 5, '°/s'], elbow: [ELBOW_V_MIN, ELBOW_V_MAX, 5, '°/s'], dwell: [0, 3, 0.1, 's'], ...(F1 ? { race: [RACE.min, RACE.max, 5, 'mm/s'] } : {}) };   // F1's race: RACING MOVE's speed
 const INK_KEYS = ['swing', 'elbow', 'dwell'];
 const brushNow = k => k === 'elbow' ? cup().elbow ?? ELBOW_V_NONE : INK_KEYS.includes(k) ? cup()[k] : S[k];
 function showBrush() {
@@ -1495,16 +1586,16 @@ function lcd(st) {
   // the time left by steps (the owner, 2026-11-12: "measuring by steps is a great idea"; rembrandt.py, PACE_MIN_S): the steps left, each
   // its seconds on the runner's own clock, a pause's time out (pace_s) — before there are enough of them, the plan's over its steps
   const runTotal = Q ? Q.seconds : R_.seconds, total = from ? P_.seconds : runTotal, steps = !Q && live && st.blocks ? Math.max(0, st.blocks - st.block) : 0;
-  const left = !Q && live && st.blocks ? steps * (st.pace_s > 0 ? st.pace_s : runTotal / st.blocks) : runTotal * (1 - runPct / 100);
+  const left = !Q && live && st.blocks && RUN_KEY !== 'race' ? steps * (st.pace_s > 0 ? st.pace_s : runTotal / st.blocks) : runTotal * (1 - runPct / 100);   // RACING MOVE one long step: by its %
   const state = Q ? 'play' : !st ? (VIEW ? 'library' : 'no server') : live ? (st.state === 'paused' ? 'paused' : 'live') : st.state === 'idle' ? 'plan' : st.state;
   const b = st && RUN?.[st.block], row = live && st.row ? R_.rows?.[st.row - 1] : null;
   const waiting = st?.state === 'paused' && st.message;
   paused = ['paused', 'pausing'].includes(st?.state);
   const keyEl = $('#btnPause');
   keyEl.querySelector('span').textContent = paused ? 'Cont.' : 'Pause'; keyEl.classList.toggle('call', paused); keyEl.disabled = !live;
-  for (const id of ['#btnTestBrush', '#btnTestJar']) if ($(id)) $(id).disabled = !!live;   // at a stop alone, as TEST
-  $('#btnHome').disabled = !!live; $('#btnBack').disabled = !live || RUN_KEY === 'bw';   // DRAW BW has no cells to go back to
-  $('#btnDrag').classList.toggle('on', !!live && RUN_KEY === 'drag'); $('#btnRepaint')?.classList.toggle('on', !!live && RUN_KEY === 'repaint'); $('#btnTest').classList.toggle('on', !!live && RUN_KEY === 'test'); $('#btnPoints')?.classList.toggle('on', !!live && RUN_KEY === 'points'); $('#btnBw')?.classList.toggle('on', !!live && RUN_KEY === 'bw');
+  for (const id of ['#btnTestBrush', '#btnTestJar', '#btnRace']) if ($(id)) $(id).disabled = !!live;   // at a stop alone, as TEST
+  $('#btnHome').disabled = !!live; $('#btnBack').disabled = !live || RUN_KEY === 'bw' || RUN_KEY === 'race';   // DRAW BW and RACING MOVE have no cells to go back to
+  $('#btnDrag').classList.toggle('on', !!live && RUN_KEY === 'drag'); $('#btnRepaint')?.classList.toggle('on', !!live && RUN_KEY === 'repaint'); $('#btnRace')?.classList.toggle('on', !!live && RUN_KEY === 'race'); $('#btnTest').classList.toggle('on', !!live && RUN_KEY === 'test'); $('#btnPoints')?.classList.toggle('on', !!live && RUN_KEY === 'points'); $('#btnBw')?.classList.toggle('on', !!live && RUN_KEY === 'bw');
   showElbow();
   const ids = Q ? Q.ids : (live && RUN_INFO?.passes) || P_.passes.map(q => q.pencil), pid = Q ? Q.ids[Q.n] : row?.pencil ?? (!live ? ids[0] : null), j = pid && jarOf(pid), nx = j && jarOf(ids[ids.indexOf(pid) + 1]);
   const cellNow = row?.cells?.[0]?.[0];
@@ -1514,7 +1605,7 @@ function lcd(st) {
   if (live) { NOW = RUN_KEY === 'bw' ? { line: st.row ? contour(RUN_INFO?.bw).lines[st.row - 1] : null } : row?.mark ? {} : { cell: (RUN_KEY === 'repaint' ? RUN_INFO?.plan?.[0] : list[at])?.byCell[(cellNow ?? 1) - 1] }; kick(); }   // REPAINT's cells its own else if (NOW?.cell) { NOW = null; if (!Q) markRun(-1); kick(); }
   const now = Q ? `${Q.q.mark ? `${Q.q.mark[0].toUpperCase()}${Q.q.mark.slice(1)}` : `Cell ${Q.q.num}${Q.q.idle ? ', idle' : ''}`} · ${mmSay(pct / 100 * Q.metres)} of ${mmSay(Q.metres)} · est.` : waiting ? `❚❚ ${st.message}` : live && b?.home ? (RUN_KEY === 'home' ? 'HOME · the brush up, the carriage to home' : 'done · the carriage goes home, the brush off') : live && b?.wipe ? `${row?.label ?? ''} · the brush up to be wiped` : live && row && b?.dip ? `${row.label} · the dip in the cup` : live && row ? row.label + (RUN_KEY === 'bw' ? (st.brush_on ? ' · the pen on' : ' · the pen up') : st.brush_on ? ' · brush on' : ' · brush off') : PIC ? `${PIC.title} · ${mmSay(P_.mm)}` : '';
   $('#lcd').innerHTML = `
-    <div class="lcd-top"><span>${state === 'live' || Q ? '▶ ' : state === 'paused' ? '❚❚ ' : ''}${state}${live && RUN_KEY ? ` · ${{ test: 'TEST', points: 'POINTS', home: 'HOME', drag: 'DRAG', bw: 'DRAW BW', repaint: 'REPAINT' }[RUN_KEY]}${st.trim ? ` ${sgn(st.trim)}` : ''}` : ''}</span><span>${Q ? `${mmSay(pct / 100 * Q.metres)}` : live && st.blocks ? `step ${st.block + 1 + off}/${st.blocks + off}` : `${mmSay(P_.mm)}`}</span></div>
+    <div class="lcd-top"><span>${state === 'live' || Q ? '▶ ' : state === 'paused' ? '❚❚ ' : ''}${state}${live && RUN_KEY ? ` · ${{ test: 'TEST', points: 'POINTS', home: 'HOME', drag: 'DRAG', bw: 'DRAW BW', repaint: 'REPAINT', race: 'RACING MOVE' }[RUN_KEY]}${st.trim ? ` ${sgn(st.trim)}` : ''}` : ''}</span><span>${Q ? `${mmSay(pct / 100 * Q.metres)}` : live && st.blocks ? `step ${st.block + 1 + off}/${st.blocks + off}` : `${mmSay(P_.mm)}`}</span></div>
     <div class="lcd-mid">
       <div class="lcd-big">${segments(String(Math.min(100, Math.floor(pct))).padStart(2, ' '), 46)}<span class="u">%</span></div>
       <div class="lcd-times"><span class="k">left</span>${lcdTime(left)}<span class="k">total</span>${lcdTime(total)}</div>
@@ -1700,7 +1791,7 @@ function gemsShow() { document.querySelectorAll('[data-gems]').forEach(el => { e
 if (LIBV_BC) LIBV_BC.addEventListener('message', async e => { if (e.data?.gem) { await gemsLoad(); gemsShow(); } });
 
 // ---------- LIB-V's links (2026-11-22, the evening): gogh.html#pic=<id>, a picture; &jars=<file>, its jars saved by 💾 SAVE, 📂 LOAD's way ----------
-let HASH = DABS && !VIEW && location.hash.length > 1 ? new URLSearchParams(location.hash.slice(1)) : null;
+let HASH = DABS && !VIEW && !F1 && location.hash.length > 1 ? new URLSearchParams(location.hash.slice(1)) : null;
 async function openHash(h, st) {
   history.replaceState(null, '', location.pathname);
   const id = h.get('pic'), file = h.get('jars');
@@ -1718,8 +1809,8 @@ async function openHash(h, st) {
 const HIDE_KEY = 'rembrandt.gogh.hidden.v01';
 const hiddenNow = () => { try { const v = JSON.parse(localStorage.getItem(HIDE_KEY) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 function libDraw() {
-  const hid = DABS && !VIEW ? new Set(hiddenNow()) : new Set(), shown = LIBRARY.filter(id => LIB[id] && (!hid.has(id) || id === S.pic || id === S.runPic));
-  $('#lib').innerHTML = shown.map(id => `<div class="fg-item">${DABS && !VIEW ? `<button class="fg-hide" data-hide="${id}" title="Hide it: to LIB-V, where a click brings it back" aria-label="Hide">×</button>` : ''}<button class="fg-card" data-id="${id}"><img src="${LIB[id].image}" alt=""><b>${esc(LIB[id].title)}</b>${DABS ? `<span class="gems" data-gems="${id}">${gemsOf(id)}</span>` : ''}<span class="sz">${LIB[id].w / 10} × ${LIB[id].h / 10} cm</span></button><button class="info" data-read="${id}" aria-label="About ${esc(LIB[id].title)}">i</button></div>`).join('');
+  const hid = DABS && !VIEW && !F1 ? new Set(hiddenNow()) : new Set(), shown = LIBRARY.filter(id => LIB[id] && (!hid.has(id) || id === S.pic || id === S.runPic));
+  $('#lib').innerHTML = shown.map(id => `<div class="fg-item">${DABS && !VIEW && !F1 ? `<button class="fg-hide" data-hide="${id}" title="Hide it: to LIB-V, where a click brings it back" aria-label="Hide">×</button>` : ''}<button class="fg-card" data-id="${id}"><img src="${LIB[id].image}" alt=""><b>${esc(LIB[id].title)}</b>${DABS ? `<span class="gems" data-gems="${id}">${gemsOf(id)}</span>` : ''}<span class="sz">${LIB[id].w / 10} × ${LIB[id].h / 10} cm</span></button><button class="info" data-read="${id}" aria-label="About ${esc(LIB[id].title)}">i</button></div>`).join('');
   $('#lib').querySelectorAll('.fg-card').forEach(b => b.classList.toggle('on', b.dataset.id === S.pic));
 }
 if (DABS && !VIEW) addEventListener('storage', e => { if (e.key === HIDE_KEY && LIBRARY.length && LIB[LIBRARY[0]]) libDraw(); });

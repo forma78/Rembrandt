@@ -5,6 +5,23 @@ Machine measurements stay in RUBENS: `../Rubens/CALIBRATION.md`.
 
 ## Unreleased
 
+- **F1, the tab, and RACING MOVE** (the owner, 2026-12-01, the evening, F1 · 1 run on the 40 × 40: "I consider the test passed"; "the longest grooves when the
+  nib went from the top down"; "the next stage, the filling, will break the navigation in GOGH. So I propose to make a separate tab F1 already — Picture, Paint,
+  Drag, ▶ Play, and besides, a run for DRAG over the paint without a break, some RACING MOVE"). `app/f1.html` after LIB-V: GOGH's page, `data-tab="f1"`, its own
+  library `app/f1/` (`src/f1plan.js`), F1 · 1 moved there off GOGH's; its first visit takes GOGH's settings, so the race lies on the dashes GOGH laid. The
+  brush (B) and the background (G) GOGH's alone for now — rembrandt.py writes a card into `app/gogh/`. A card's `track`, the ribbon's middle line in straights
+  and arcs and its width; Picture and Paint the asphalt under the dashes, Picture the grooves, Drag the race's way. RACING MOVE: no dip and a snake by the lanes
+  (his answers) — 7 lanes 5 mm apart across the 40 mm ribbon, 5 from either edge, a half circle from a lane into the next, the brush down once and up once,
+  ≈ 5971 mm, ≈ 2 min at 50 mm/s (est.); every turn an arc (the firmware's 16-piece queue, `path.h`); Speed · race a slider of its own; the journal's pass `race`.
+  Every track after F1 · 1 has its dashes all down the picture (his answer; `f1_stroke.py`, `DOWN`): the nib laid a groove only going down — up a dot, across
+  a comma (`F1/IMG_3852.jpg`). Tests: `test/f1plan.test.js`. Tested in headless Chrome (the dialog cancelled, every POST to /run blocked in the page).
+- **F1 · 1, the stroke on 40 × 40: a turned dab on GOGH** (the owner, 2026-12-01: "now Emile has a 40 x 40 canvas on the table. A quick test of how the brush
+  leaves a stroke"; "you may take IMG_3851.jpg for now as the model of the turn at the top of R and the bottom of U"; asked where: a GOGH card). A card's leg may
+  carry a fourth number, `[x, a, b, ang]`: the upright dab turned `ang`° about its middle, anticlockwise, 0 down the picture, 90 to the right, 180 up — its way on
+  the machine, its stone on the screen, ▶ Play and the card's jpg turned with it; every leg without it as ever (`goghplan.js`, `turnPts`, `turnLeg`, `legOfWay`).
+  The card `f1-stroke-40` first in GOGH's library (`F1/generator/f1_stroke.py`; on F1's since the evening): a fan of seven lone dashes 0 … 90°, then the track's dashes, 15 mm with 15 apart,
+  along both edges of a ribbon 40 mm wide, ∩ then ∪, its turns 20 and 60 mm round, every dash the way the car drives; 63 dashes, a dip each, stamps, RUN 12,
+  ≈ 7 min 30 (est.). The 4 mm nib, GOGH's run as it is. Tested in headless Chrome.
 - **PROGRESS: the jar's own LEFT and TOTAL; every length in mm** (the owner, 2026-11-29, C18 running, `GOGH/Screenshot 2026-11-29 at 12.38.24 PM.png`: "in Progress
   we have no time in hours and minutes — total and left for a single colour"; "metres and mm are not handy for me. It needs to be one thing. Maybe all in mm? Then I
   will understand, 727 mm for C17 and 9200 mm for C18"). The jar's block: LEFT and TOTAL in h min by its steps at the runner's pace, NEXT and the next jar under
