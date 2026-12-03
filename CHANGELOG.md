@@ -5,6 +5,11 @@ Machine measurements stay in RUBENS: `../Rubens/CALIBRATION.md`.
 
 ## Unreleased
 
+## v.1.3.4 — 2026-12-03 · POST: a postage stamp and two brushes crossed
+
+- **v.1.3.4** (the owner, 2026-12-03: "one of our hardest works, and we coped with it brilliantly … v.1.3.4 can be made, with a couple of lines on GitHub about POST.
+  It can be pushed"). The version on every tab.
+
 - **POST's Drag: the stamp's contour drawn** (the owner, 2026-12-03, Screenshot 3.12.48 AM.png, the Drag view's ragged edge circled in blue: "will we make a contour for the
   stamp? Exactly as a sausage … the only run when the brush drives in a semicircle, as an exception"): it was in the plan already — STAMP's first, its drops, then one drag
   round it in arcs — but Drag drew the legs alone; now the grey's contour too, a sausage the nib wide along its arcs (`drawLegs`).

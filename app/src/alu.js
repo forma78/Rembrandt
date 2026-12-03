@@ -1039,7 +1039,7 @@ function svgOf() {
   const marks = P.sessions.flatMap(s => s.marks).map(m => `  <polyline points="${pts(m.pts)}" stroke="${HEX[m.paint]}" data-paint="${paintNo(m.paint)}"/>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">
-<!-- Rembrandt v.1.3.3 · ${esc(label())}; 1 unit = 1 mm; TRACE, each outline with its lap -->
+<!-- Rembrandt v.1.3.4 · ${esc(label())}; 1 unit = 1 mm; TRACE, each outline with its lap -->
 <desc>Paints: ${esc(P.nums.map((q, i) => `${i + 1} ${NAME[q]} ${HEX[q]}`).join(' · '))}</desc>
 <metadata id="rembrandt-test">${meta}</metadata>
 <rect width="${W}" height="${H}" fill="${GROUND[S.ground]}" stroke="#24221F" stroke-width="0.5"/>
