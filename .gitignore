@@ -87,6 +87,10 @@ FORM-G/generator/*.pkl
 /F1/F1.png
 /F1/489615_6.jpg
 /F1/istockphoto-*
+/F1/Screenshot 2026-12-02 at 12.39.08*
+# F1's cars (2026-12-02): GEN-F1's 🐾 into LIB-F1 — a team's livery, others' photos: on this Mac alone
+/F1/cars/
+/app/f1/cars/
 # the owner's film of F1 · 1 on the machine, 132 MB — past GitHub's 100 MB: on this Mac alone (F1/README.md)
 /F1/Movie on *.mov
 # the crumpled cola can (2026-11-19): a brand's can, as Mickey's — on this Mac alone
@@ -114,3 +118,16 @@ FORM-G/generator/*.pkl
 # web images shown for GOGH2 (2026-11-23), not ours
 /GOGH/rgb-led.png
 /GOGH/round-matrix.png
+# POST (2026-12-02): its test car off f1.jpg, a stock photo, and the others' works shown for it — on this Mac alone
+/POST/f1.jpg
+/POST/f1-1.jpg
+/POST/IMG_3882.PNG
+/POST/IMG_3883.PNG
+/POST/Screenshot 2026-12-02 at 8.3*
+/POST/Screenshot 2026-12-02 at 8.40.59*
+/POST/GEN-.png
+/POST/cars/
+/app/post/*.json
+/app/post/*.jpg
+# his screenshots of the night of 2026-12-03 show IMG_3882, another artist's work, in the stamp: on this Mac alone
+/POST/Screenshot 2026-12-03*

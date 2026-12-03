@@ -12,7 +12,7 @@ const APP = new URL('../', import.meta.url);
 
 test('the row at first: SMKN, BIAS and ALU off with the tabs hidden before; Calibration and Library always', () => {
   const row = shown({}).filter(q => q.shown).map(q => q.name);
-  assert.deepEqual(row, ['GOGH', 'GEN-V', 'LIB-V', 'F1', 'OPM-N', 'FORM-G', 'GEN-F', 'LIB-G', 'HOLO', 'HOLO2', 'OPM-G', 'ST-JOHN', 'BLEND', 'DACHE', 'PRISMA', 'OPM', 'OPM-B', 'OPM-S', 'OPM-W', 'OPM-P', 'FORM', 'ALU-CUT', 'CCD', 'Ink', 'INK-Y', 'LAB', 'LAB-H', 'COLORS', 'Calibration', 'Library']);
+  assert.deepEqual(row, ['GOGH', 'GEN-V', 'LIB-V', 'F1', 'GEN-F1', 'LIB-F1', 'POST', 'GEN-POST', 'LIB-POST', 'OPM-N', 'FORM-G', 'GEN-F', 'LIB-G', 'HOLO', 'HOLO2', 'OPM-G', 'ST-JOHN', 'BLEND', 'DACHE', 'PRISMA', 'OPM', 'OPM-B', 'OPM-S', 'OPM-W', 'OPM-P', 'FORM', 'ALU-CUT', 'CCD', 'Ink', 'INK-Y', 'LAB', 'LAB-H', 'COLORS', 'Calibration', 'Library']);
   assert.deepEqual(TABS.filter(q => q.always).map(q => q.href), ['calibration.html', 'library.html']);
   const mine = shown({ 'bias.html': true, 'ink.html': false, 'library.html': false });
   assert.ok(mine.find(q => q.href === 'bias.html').shown && !mine.find(q => q.href === 'ink.html').shown, 'the owner\'s ticks over it');
@@ -41,7 +41,7 @@ test('the home page goes on to GOGH (2026-11-25; OPM-N before it), an address wi
   const s = fs.readFileSync(new URL('index.html', APP), 'utf8');
   assert.match(s, /location\.replace\('gogh\.html' \+ location\.search \+ location\.hash\)/);
   assert.ok(!s.includes('class="tabs"'), 'no page of its own');
-  assert.deepEqual(TABS.slice(0, 5).map(q => q.href), ['gogh.html', 'genv.html', 'libv.html', 'f1.html', 'opmn.html']);   // F1 after GOGH's three (2026-12-01)
+  assert.deepEqual(TABS.slice(0, 10).map(q => q.href), ['gogh.html', 'genv.html', 'libv.html', 'f1.html', 'genf1.html', 'libf1.html', 'post.html', 'genpost.html', 'libpost.html', 'opmn.html']);   // F1 after GOGH's three (2026-12-01), GEN-F1 and LIB-F1 after it, POST, GEN-POST and LIB-POST after them (2026-12-02)
   assert.equal(TABS.find(q => q.href === 'inka.html').on, false);
   assert.ok(fs.readFileSync(new URL('inka.html', APP), 'utf8').includes('data-tab="inka"'));
 });

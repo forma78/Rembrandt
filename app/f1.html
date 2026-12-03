@@ -10,21 +10,31 @@
 <style>
   /* FORM-G: the library on the left, the picture, the machine's panel in the right corner (the owner, 2026-11-06: "one picture to a row, not two, and a little smaller";
      2026-11-11: "the panel on the RIGHT, the library on the LEFT, please" — the library had been between the picture and the panel) */
-  body.type{grid-template-columns:var(--lib-w,132px) var(--jars-w,236px) minmax(0,1fr) 340px}
-  body.type .top{grid-column:1/4}
-  body.type .stage{grid-column:3;grid-row:2/4}
-  body.type .panel{grid-column:4}
-  body.type .status{grid-column:1/5}
+  /* F1: ALU's Tools, a column of their own on the left (the owner, 2026-12-01, the night: "the interface of the TOOLS panel, vertical on the left, as in ALU") */
+  body.type{grid-template-columns:60px var(--lib-w,132px) var(--jars-w,236px) minmax(0,1fr) 340px}
+  /* THE TRACK's drops, on every lane, 1 of 2, 1 of 3: one row, the chosen one dark (the deck's) */
+  .trackev{grid-template-columns:repeat(3,1fr)}
+  .trackev.stagekeys{grid-template-columns:repeat(2,1fr)}
+  .type .trackev .btn.on,.type .trackev .btn.on:hover{color:#fff;background:linear-gradient(#3F3C38,#4A4743);box-shadow:inset 0 1px 3px rgba(0,0,0,.45),0 0 0 1px rgba(30,28,25,.6)}
+  html.night .type .trackev .btn.on,html.night .type .trackev .btn.on:hover{background:linear-gradient(#34363A,#3E4044)}
+  body.type .top{grid-column:1/5}
+  body.type .tools{grid-column:1;grid-row:2/4}
+  body.type .stage{grid-column:4;grid-row:2/4}
+  body.type .panel{grid-column:5}
+  body.type .status{grid-column:1/6}
+  .tools .sep{width:28px;height:1px;margin:4px 0;background:var(--line)}
+  #trackSec.tight #trackWNow{color:#D23C2C}   /* a corner tighter than half the width: the width red, steady */
+  .fg-grid select{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:4px;padding:5px 6px;font:12px var(--mono)}
   /* THE JARS a column of their own beside the library (the owner, 2026-11-23: "let us move the paint jars to the left, nearer the library of pictures. The brush
      and the arrow go up. So it is easier to choose the colours — and the Progress panel opposite") */
-  .fg-jarside{grid-column:2;grid-row:2/4;min-height:0;overflow-y:auto;padding:12px 10px 16px;border-right:1px solid var(--line);background:#F2F0EC}
+  .fg-jarside{grid-column:3;grid-row:2/4;min-height:0;overflow-y:auto;padding:12px 10px 16px;border-right:1px solid var(--line);background:#F2F0EC}
   html.night .fg-jarside{background:#2A2C2F}
   .fg-jarside .sec{border:0;padding:0;margin:0;background:none;box-shadow:none}
   .fg-jarside h3{margin:0 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
   /* a card hidden to LIB-V (the owner, 2026-11-23: "crosses (x) on the cards … so they hide in LIB-V; when needed, a click on them in LIB-V brings them back") */
   .fg-item .fg-hide{position:absolute;right:5px;top:5px;width:20px;height:20px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--key);color:var(--mute);font:600 12px/18px var(--mono);cursor:pointer;opacity:.75;z-index:1}
   .fg-item .fg-hide:hover{opacity:1;color:var(--ink)}
-  .fg-shelf{grid-column:1;grid-row:2/4;min-height:0;overflow-y:auto;padding:12px 10px 16px;border-right:1px solid var(--line);background:#ECEAE6}
+  .fg-shelf{grid-column:2;grid-row:2/4;min-height:0;overflow-y:auto;padding:12px 10px 16px;border-right:1px solid var(--line);background:#ECEAE6}
   html.night .fg-shelf{background:#26282B}
   .fg-shelf h3{margin:0 0 10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
   .runkeys.passes.one{grid-template-columns:1fr}
@@ -148,13 +158,19 @@
 </header>
 
 <main>
+  <!-- ALU's Tools (2026-12-01, the night): V the hand, a point of the track dragged, double-clicked away; P draws the track's middle line; W the wand -->
+  <nav class="tools" id="fTools" aria-label="Tools">
+    <button class="tool on" data-tool="hand" title="V · the hand: a drag moves the picture, the wheel zooms; on a point of the track a drag moves it, a double click takes it away"><svg viewBox="0 0 24 24"><path d="M5 3l13 8-6 1.5L9 19z"/></svg><span>V</span></button>
+    <button class="tool" data-tool="draw" title="P · draw the track: a click adds a point at its end, a drag a line of points — its middle line, the corners rounded by arcs; ⌫ takes the last point away"><svg viewBox="0 0 24 24"><path d="M4 20l1.5-5L16 4.5l3.5 3.5L9 18.5z"/><path d="M14 6.5l3.5 3.5"/></svg><span>P</span></button>
+    <button class="tool" data-tool="wand" title="W · the magic wand: the hungry dabs to paint again. A click on a dab: its colour's patch round it; a drag: a line round an area, its colour's dabs inside (the selection's colour, else THE JARS' row, else the dab it starts on). Only the dabs Emile has painted, by the journal — the rest of the colour veiled. ⇧ adds, ⌥ takes away, ⌘Z a step back, Esc clears. The screen alone: works while a run is on; REPAINT paints them, at a stop" aria-label="The magic wand"><svg viewBox="0 0 20 20"><path d="M3.2 16.8l8.6-8.6"/><path d="M10.4 6.8l2.8 2.8"/><path d="M15 2.4v3M13.5 3.9h3M17.4 7.6v2M16.4 8.6h2M8.4 2.6v2M7.4 3.6h2"/></svg><span>W</span></button>
+    <div class="sep"></div>
+    <button class="tool" id="btnTrackUndo" title="Undo the track (⌘Z)"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12"/></svg></button>
+    <button class="tool" id="btnTrackRedo" title="Redo the track (⇧⌘Z)"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5"/><path d="M20 12H10a6 6 0 0 0 0 12"/></svg></button>
+    <div class="sep"></div>
+    <button class="tool" id="btnTrackClear" title="Clear the track: no points (⌘Z brings it back)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M8 8l8 8M16 8l-8 8"/></svg></button>
+  </nav>
   <section class="stage" id="stage"><canvas id="cv"></canvas>
-    <div class="gtools" id="gTools">
-      <button class="on" data-tool="hand" title="V · the hand: a drag moves the picture, the wheel zooms"><svg viewBox="0 0 20 20"><path d="M5 3l10 6.5-4.6 1.1 2.6 5.2-1.9.9-2.6-5.2L5 14.5z"/></svg></button>
-      <!-- THE WAND (the owner, 2026-11-28: "a selection with a magic wand, as in Photoshop … I select an area in a certain colour, Emile paints it again exactly there, not all 10 metres"; GOGH/selected_red.png, GOGH/IMG_3717.jpg, the hungry dabs) -->
-      <button data-tool="wand" title="W · the magic wand: the hungry dabs to paint again. A click on a dab: its colour's patch round it; a drag: a line round an area, its colour's dabs inside (the selection's colour, else THE JARS' row, else the dab it starts on). Only the dabs Emile has painted, by the journal — the rest of the colour veiled. ⇧ adds, ⌥ takes away, ⌘Z a step back, Esc clears. The screen alone: works while a run is on; REPAINT paints them, at a stop" aria-label="The magic wand"><svg viewBox="0 0 20 20"><path d="M3.2 16.8l8.6-8.6"/><path d="M10.4 6.8l2.8 2.8"/><path d="M15 2.4v3M13.5 3.9h3M17.4 7.6v2M16.4 8.6h2M8.4 2.6v2M7.4 3.6h2"/></svg></button>
-    </div>
-    <div class="gring" id="gRing" hidden></div></section>
+  </section>
   <aside class="fg-shelf" aria-label="The library">
     <h3>The library</h3>
     <div class="fg-lib" id="lib"></div>
@@ -189,6 +205,8 @@
       <button class="btn backone" id="btnRepaint" disabled title="REPAINT, at a stop: the dabs the wand (W) selected, one colour, painted again as DRAG paints them — every dab a dip of its own, the sliders as they are, there and nowhere else. A pause first, the arm straight: top the jar up, Continue. Its own run in the journal, so DRAG's ⤵ FROM THE BREAK still goes on with the run it stopped — the same sliders as that run's, or it cannot">⟲ REPAINT</button>
       <!-- RACING MOVE (2026-12-01): the brush down along the track, no dip, a snake of lanes — F1's own (src/f1plan.js) -->
       <button class="btn backone race" id="btnRace" title="RACING MOVE, at a stop: no dip — the brush down along the track from its start to its end, never lifted, a snake of lanes across the asphalt laid by hand, still wet; at Speed · race, pressed at ELBOW LIVE · BRUSH. Its way the red hair on Drag">RACING MOVE</button>
+      <!-- RACE IN STAGES (2026-12-02): the drops and the race a stage at a time, → or ⇄ (the Racing move section) — RACING MOVE never dips -->
+      <button class="btn backone race" id="btnStages" title="RACE IN STAGES, at a stop: one run, stage after stage — a stage's drops, a dip a drop, then at once its race over them, no dip; → a lane, start to finish, ⇄ two, start, finish, start (Racing move, its keys). On a bare track: it lays the drops itself, DRAG DABS not needed">RACE IN STAGES</button>
       <div class="stops deckstops">
         <button class="btn" id="btnStop" title="STOP: the carriage brakes on its line">STOP</button>
         <button class="btn" id="btnHome" title="HOME: the brush up, the carriage back to home — the bottom left corner; when nothing runs">HOME</button>
@@ -202,13 +220,27 @@
       <div class="grid4 keys"><button class="btn" id="btnRemote" title="The iPhone's remote: DIP, Pause · Continue and STOP from the iPhone, the colour and the cell on it — its address with the key as a QR code; the iPhone on the same Wi-Fi">iPhone remote</button></div>
       <div class="remotebox" id="remoteBox" hidden></div>
     </section>
+    <!-- THE TRACK (2026-12-01, the night: "the width I would set myself by a slider … I think it can easily be 80 mm wide"): a lane every 4 mm, edge to edge -->
+    <section class="sec" id="trackSec">
+      <h3>The track <span class="hint">width · canvas</span> <button class="info" data-for="#trackRead" title="The track: its numbers">i</button></h3>
+      <div class="elbowlive" title="The track's width, edge to edge: a lane every 4 mm, the outer two on its edges">
+        <div class="elh"><span class="elk">Width · track</span><span class="elv" id="trackWNow"></span></div>
+        <div class="elrow"><button class="btn" data-tw="-8">▼</button><input class="slider" type="range" id="trackWSl" min="16" max="112" step="8"><button class="btn" data-tw="8">▲</button></div>
+        <div class="elticks"><i></i><span><b>16</b><b>40</b><b>64</b><b>88</b><b>112</b></span><i></i></div>
+      </div>
+      <div class="grid4 keys trackev" title="The drops: on every lane, on 1 of 2 or on 1 of 3, the middle one among them, and both edges always — a checkerboard, the next lane of them half a step on; DRAG DABS lays them, a dip a drop"><button class="btn" data-te="1">Drops · all</button><button class="btn" data-te="2">1 of 2</button><button class="btn" data-te="3">1 of 3</button></div>
+      <div class="fg-grid"><label title="The canvas on the table">Canvas<select id="trackFmt"></select></label></div>
+      <p class="read" id="trackRead" hidden></p>
+    </section>
     <section class="sec">
-      <h3>Racing move <span class="hint">no dip · a snake of lanes</span> <button class="info" data-for="#raceRead" title="RACING MOVE: what it does">i</button></h3>
+      <h3>Racing move <span class="hint">speed · stages</span> <button class="info" data-for="#raceRead" title="RACING MOVE: what it does">i</button></h3>
       <div class="elbowlive brushsl" title="The brush along the track in RACING MOVE, mm/s — from the next RACING MOVE">
         <div class="elh"><span class="elk">Speed · race</span><span class="elv" id="raceNow"></span></div>
         <div class="elrow"><button class="btn" data-bk="race" data-step="-5">▼</button><input class="slider" type="range" id="raceSl" data-bk="race" min="10" max="150" step="5"><button class="btn" data-bk="race" data-step="5">▲</button></div>
       </div>
-      <p class="read" id="raceRead" hidden>RACING MOVE: no dip, no jar — the brush drags the asphalt you laid by hand between the dashes. The ribbon's width less 5 mm at either edge, a lane every 5 mm across it: the first along the car's left the way the car drives, the next back, and so on, a lane's end turned into the next's by a half circle, so the brush lands once and lifts once. Pressed at ELBOW LIVE · BRUSH; the speed from the next RACING MOVE. Its way: the red hair on Drag, the grooves on Picture (est.).</p>
+      <!-- THE STAGES (2026-12-02): RACE IN STAGES, → a lane, start to finish; ⇄ two, start, finish, start -->
+      <div class="grid4 keys trackev stagekeys" title="RACE IN STAGES: → a stage a lane, start to finish; ⇄ two lanes, start, finish, start — its drops, then its race"><button class="btn" data-stage="1">→ 1 lane</button><button class="btn" data-stage="2">⇄ 2 lanes</button></div>
+      <p class="read" id="raceRead" hidden>RACING MOVE: no dip, no jar — the brush drags the asphalt you laid by hand and crushes the drops in it. A lane every 4 mm across the track, edge to edge, the outer two on its edges: the first along one edge, the next back, and so on, a lane's end turned into the next's by a half circle, so the brush lands once and lifts once. Pressed at ELBOW LIVE · BRUSH; the speed from the next RACING MOVE. Its way: the red hair on Drag, the grooves on Picture (est.).<br><br>RACE IN STAGES (2026-12-02: "split the track somehow, so the paint does not dry … 15–20 seconds is enough"), its own key under RACING MOVE: one run in stages — a stage's drops first, a dip a drop, along its lanes the way the race goes, then at once its race over them, no dip, at Speed · race; then the next stage. → a stage one lane, start to finish (on 40 × 40 ≈ 1 m, ≈ 20 s at 50 mm/s); ⇄ two, start, finish, start, a half circle between them. On a bare track — it lays the drops itself. On Drag the stages' starts, their numbers. RACING MOVE stays as it was: the whole snake, no dip, over the drops DRAG DABS laid.</p>
     </section>
     <!-- ELBOW LIVE, a module of its own (the owner, 2026-11-22, the night: "ELBOW LIVE · BRUSH plus the jar, one module"): the press on the canvas and the
          elbow's angle in the jar, IMG_3280 the brush drowned in a full jar, IMG_3294 a low one — both live during a DRAG -->
@@ -266,11 +298,11 @@
       <h3>The brush <span class="hint">and the dip, est.</span> <button class="info" data-for="#brushRead" title="Speed, travel and the dip: what they do">i</button></h3>
       <div class="elbowlive brushsl" title="The brush along a dab, mm/s">
         <div class="elh"><span class="elk">Speed · brush</span><span class="elv" id="speedNow"></span></div>
-        <div class="elrow"><button class="btn" data-bk="speed" data-step="-1">▼</button><input class="slider" type="range" id="speedSl" data-bk="speed" min="5" max="120" step="1"><button class="btn" data-bk="speed" data-step="1">▲</button></div>
+        <div class="elrow"><button class="btn" data-bk="speed" data-step="-1">▼</button><input class="slider" type="range" id="speedSl" data-bk="speed" min="5" max="250" step="1"><button class="btn" data-bk="speed" data-step="1">▲</button></div>
       </div>
       <div class="elbowlive brushsl" title="The carriage with the brush up, between dabs, to the dip, home, mm/s">
         <div class="elh"><span class="elk">Travel · air</span><span class="elv" id="travelNow"></span></div>
-        <div class="elrow"><button class="btn" data-bk="travel" data-step="-5">▼</button><input class="slider" type="range" id="travelSl" data-bk="travel" min="20" max="180" step="5"><button class="btn" data-bk="travel" data-step="5">▲</button></div>
+        <div class="elrow"><button class="btn" data-bk="travel" data-step="-5">▼</button><input class="slider" type="range" id="travelSl" data-bk="travel" min="20" max="250" step="5"><button class="btn" data-bk="travel" data-step="5">▲</button></div>
       </div>
       <div class="elbowlive brushsl" title="The shoulder to the jar and back, °/s: INK-Y's, every tab's">
         <div class="elh"><span class="elk">Dip · shoulder</span><span class="elv" id="swingNow"></span></div>
@@ -312,7 +344,7 @@
 </div>
 
 <footer class="status">
-  <span id="hint">F1 — a racing track: its dashes in dabs, a dip a dab, the 4 mm nib; then the asphalt by hand and RACING MOVE through it. A pinch or the wheel zooms, a drag moves, a double click fits; a jar's row shows its dabs; F a frame round a piece; W the wand, V the hand.</span>
+  <span id="hint">F1 — a racing track: P draws its middle line, THE TRACK its width and its drops; the drops in dabs, a dip a drop; then the asphalt by hand and RACING MOVE through it. A pinch or the wheel zooms, a drag moves, a double click fits; V the hand, a point dragged or double-clicked away; ⌫ the last point; W the wand.</span>
   <span id="stats"></span>
 </footer>
 <script type="module" src="src/formg.js"></script>

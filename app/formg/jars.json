@@ -52,8 +52,8 @@
     "hex": "#D4462F"
    },
    "c13": {
-    "name": "Jar 16",
-    "hex": "#E20D0D"
+    "name": "Jar 19",
+    "hex": "#CE0D0D"
    },
    "c11": {
     "name": "Jar 14",
@@ -62,6 +62,188 @@
    "c2": {
     "name": "Jar 7",
     "hex": "#9B9C9A"
+   },
+   "c9": {
+    "name": "Jar 20",
+    "hex": "#C12614"
+   },
+   "c22": {
+    "name": "Jar 28",
+    "hex": "#4B4D4E"
+   },
+   "c1": {
+    "name": "Jar 23",
+    "hex": "#B40D0D"
+   },
+   "c7": {
+    "name": "Jar 27",
+    "hex": "#9D0D0D"
+   }
+  },
+  "cola": {
+   "c2": {
+    "name": "Jar 3",
+    "hex": "#C6C6C1"
+   },
+   "c5": {
+    "name": "Jar 7",
+    "hex": "#9B9C9A"
+   },
+   "c4": {
+    "name": "Jar 3",
+    "hex": "#C6C6C1"
+   },
+   "c3": {
+    "name": "Jar 3",
+    "hex": "#C6C6C1"
+   },
+   "c12": {
+    "name": "Jar 15",
+    "hex": "#AE5C4D"
+   },
+   "c15": {
+    "name": "Jar 23",
+    "hex": "#B40D0D"
+   },
+   "c17": {
+    "name": "Jar 31",
+    "hex": "#800D0D"
+   },
+   "c18": {
+    "name": "Jar 39",
+    "hex": "#5A0D0D"
+   },
+   "c19": {
+    "name": "Jar 41",
+    "hex": "#550D0D"
+   },
+   "c9": {
+    "name": "Jar 7",
+    "hex": "#9B9C9A"
+   }
+  },
+  "orange-bear-20": {
+   "c8": {
+    "name": "Jar 1",
+    "hex": "#E6E5DF"
+   },
+   "c4": {
+    "name": "Jar 2",
+    "hex": "#F8BACE"
+   },
+   "c5": {
+    "name": "Jar 52",
+    "hex": "#F8C126"
+   },
+   "c13": {
+    "name": "Jar 5",
+    "hex": "#F29B8B"
+   },
+   "c11": {
+    "name": "Jar 9",
+    "hex": "#E66551"
+   },
+   "c12": {
+    "name": "Jar 13",
+    "hex": "#D4462F"
+   },
+   "c2": {
+    "name": "Jar 15",
+    "hex": "#AE5C4D"
+   },
+   "c6": {
+    "name": "Jar 17",
+    "hex": "#C83D56"
+   },
+   "c3": {
+    "name": "Jar 16",
+    "hex": "#E20D0D"
+   },
+   "c9": {
+    "name": "Jar 19",
+    "hex": "#CE0D0D"
+   }
+  },
+  "headlight-nib-20": {
+   "l8": {
+    "name": "Jar 29",
+    "hex": "#8E0D0D"
+   },
+   "l12": {
+    "name": "Jar 34",
+    "hex": "#760D0D"
+   },
+   "l14": {
+    "name": "Jar 34",
+    "hex": "#760D0D"
+   },
+   "l15": {
+    "name": "Jar 38",
+    "hex": "#5F0D0D"
+   }
+  },
+  "headlight-nib-20-v2": {
+   "l7": {
+    "name": "Jar 34",
+    "hex": "#760D0D"
+   }
+  },
+  "glossy-licorice-pig-rear-three-quarter-pose-40x40-2mm-10": {
+   "g1": {
+    "name": "Jar 1",
+    "hex": "#E6E5DF"
+   }
+  },
+  "sassy-honey-glass-pig-with-martini-30x30-4mm-16": {
+   "c1": {
+    "name": "Jar 10",
+    "hex": "#ED3F58"
+   },
+   "c14": {
+    "name": "Jar 12",
+    "hex": "#757C91"
+   },
+   "c9": {
+    "name": "Jar 47",
+    "hex": "#211A15"
+   },
+   "c4": {
+    "name": "Jar 47",
+    "hex": "#211A15"
+   },
+   "c9-2": {
+    "name": "Jar 28",
+    "hex": "#4B4D4E"
+   },
+   "c12": {
+    "name": "Jar 3",
+    "hex": "#C6C6C1"
+   }
+  },
+  "top-down-classic-red-porsche-911-70x100-4mm-19": {
+   "g1": {
+    "name": "Jar 2",
+    "hex": "#F8BACE"
+   }
+  },
+  "red-porsche-gt-race-car-2-70x100-4mm-19": {
+   "c16": {
+    "name": "Jar 10",
+    "hex": "#ED3F58"
+   }
+  },
+  "post-img-3882-60x60-4mm-10-2": {
+   "s-cream-1": {
+    "name": "Jar 1",
+    "hex": "#E6E5DF"
+   },
+   "s-cream-2": {
+    "name": "Jar 11",
+    "hex": "#8F7773"
+   },
+   "s-cream-3": {
+    "name": "Jar 5",
+    "hex": "#F29B8B"
    }
   }
  },

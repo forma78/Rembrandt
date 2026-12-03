@@ -2,7 +2,7 @@
 // copied here so that OPM-N stays as it was; no form to draw, no palette to choose, the brush fixed (the owner, 2026-11-06).
 import { STROKE_DROPS, FORMG, FORMG_LIB, OPMG_LIB, PRESS_OK, pointsOf, seqOf, passesOf, rowsOf, brushRuns, placeRange, framedPic, cleanFrame, R3, contourOf, PEN, MARKS, stripsOf, marksOf, withMarks, myJarsOf, withJars, CLASSIC, JAR_NAME } from './formgplan.js';
 import { deltaE } from './canon.js';
-import { GOGH_LIB, passesV, dabRunsOf, DAB_UI, dabOf, dabGapOf, dabRunOf, dabWideOf, dabOnScreen, dropOf, dropTopOf, dropTipOf, DROP, tileOf, groundOf, groundD, GROUND, legKey, cellsOf, paintsOf, paintedOf, wandOf, lassoOf, repaintPic, turnLeg, turnPts } from './goghplan.js';
+import { GENV_FORMATS, formatV, GOGH_LIB, passesV, dabRunsOf, DAB_UI, dabOf, dabGapOf, dabRunOf, dabWideOf, dabOnScreen, dropOf, dropTopOf, dropTipOf, DROP, tileOf, groundOf, groundD, GROUND, legKey, cellsOf, paintsOf, paintedOf, wandOf, lassoOf, repaintPic, turnLeg, turnPts, legOfWay } from './goghplan.js';
 import { plotRun, DEFAULTS, homeBlocks, ELBOW_HOVER, ELBOW_UP, TAIL_MIN, handDip, landingCheck, handDipS } from './strokes.js';
 import { reach } from './machine.js';
 import { wipeBlocks, WIPE_NEW, machinePiece } from './inkaplan.js';
@@ -12,7 +12,9 @@ import { testPrefs } from './prefs.js';
 import { segments, sticks } from './lcd.js';
 import { lampSwitch } from './lamp.js';
 import { qrSvg } from './qr.js';
-import { F1_LIB, RACE, raceOf, ptsOf, partsOf, pieceOf } from './f1plan.js';
+import { POST_LIB, LAYER_SAY, layerRange, postPasses, postRunsOf, contourPath } from './postplan.js';
+import { F1_LIB, RACE, raceOf, ptsOf, partsOf, pieceOf, TRACK_ID, TRACK, trackNew, trackW, trackEvery, trackLines, drawnRaceOf, racePiecesOf, trackCard, trackSvg, STAGE, stageOf, stagesOf } from './f1plan.js';
+import { rdp } from './aluplan.js';
 import './ui.js';
 // a length always in mm, never m and mm side by side (the owner, 2026-11-29: "metres and mm are not handy for me. It needs to be one thing. Maybe all in mm?")
 const mmSay = v => `${Math.round(v || 0)} mm`;
@@ -28,11 +30,14 @@ const mmSay = v => `${Math.round(v || 0)} mm`;
 // F1 (2026-12-01, data-tab="f1"; the owner: "the next stage, the filling, will break the navigation in GOGH. So I propose to make a separate tab F1 already —
 // Picture, Paint, Drag, ▶ Play, and besides, a run for DRAG over the paint without a break, some RACING MOVE"): GOGH's page with its own library, app/f1/
 // (f1plan.js, F1_LIB), the track's asphalt and RACING MOVE (below); the brush (B) and the background (G) not yet — rembrandt.py writes a card into app/gogh/ alone
-const PAGE = document.body.dataset.tab, LIBV = PAGE === 'libv', F1 = PAGE === 'f1', TAB = PAGE === 'opmg' ? 'opmg' : F1 ? 'f1' : PAGE === 'gogh' || LIBV ? 'gogh' : 'formg', CANON_RUN = TAB === 'opmg', VIEW = PAGE === 'libg' || LIBV, DABS = TAB === 'gogh' || F1;
+// POST (2026-12-02, data-tab="post"; postplan.js, POST/README.md): GOGH's page, its pictures GEN-POST's, two layers crossed — RUN 1 · VERTICAL, Layer 1, the nib;
+// RUN 2 · HORIZONTAL, Layer 2, the angled brush, left to right — each its own key and its own run (README's canon "Run keys keep their meaning"), the brush changed
+// and the paint dry between them; Brush 2 · offset its tip's miss off the nib's, the machine's alone. The canvas never turns (README's canon, the same day)
+const PAGE = document.body.dataset.tab, LIBV = PAGE === 'libv', F1 = PAGE === 'f1', POST = PAGE === 'post', TAB = PAGE === 'opmg' ? 'opmg' : F1 ? 'f1' : POST ? 'post' : PAGE === 'gogh' || LIBV ? 'gogh' : 'formg', CANON_RUN = TAB === 'opmg', VIEW = PAGE === 'libg' || LIBV, DABS = TAB === 'gogh' || F1 || POST;
 const HOME = DABS ? 'GOGH' : 'FORM-G';   // the page a library to look at is of: its jars and its settings to start from
-const NAME = CANON_RUN ? 'OPM-G' : VIEW ? (LIBV ? 'LIB-V' : 'LIB-G') : F1 ? 'F1' : DABS ? 'GOGH' : 'FORM-G', LIBRARY = [...(CANON_RUN ? OPMG_LIB : F1 ? F1_LIB : DABS ? GOGH_LIB : FORMG_LIB)];   // a copy: the local pictures go in front of it
+const NAME = CANON_RUN ? 'OPM-G' : VIEW ? (LIBV ? 'LIB-V' : 'LIB-G') : F1 ? 'F1' : POST ? 'POST' : DABS ? 'GOGH' : 'FORM-G', LIBRARY = [...(CANON_RUN ? OPMG_LIB : F1 ? F1_LIB : POST ? POST_LIB : DABS ? GOGH_LIB : FORMG_LIB)];   // a copy: the local pictures go in front of it
 const FORMG_KEEP = 'rembrandt.formg.v02';
-const $ = s => document.querySelector(s), KEEP = CANON_RUN ? 'rembrandt.opmg.v01' : VIEW ? (LIBV ? 'rembrandt.libv.v01' : 'rembrandt.libg.v01') : F1 ? 'rembrandt.f1.v01' : DABS ? 'rembrandt.gogh.v01' : FORMG_KEEP, OPMN_KEEP = 'rembrandt.opmn.v01', LIVE = ['running', 'stopping', 'pausing', 'paused'];
+const $ = s => document.querySelector(s), KEEP = CANON_RUN ? 'rembrandt.opmg.v01' : VIEW ? (LIBV ? 'rembrandt.libv.v01' : 'rembrandt.libg.v01') : F1 ? 'rembrandt.f1.v01' : POST ? 'rembrandt.post.v01' : DABS ? 'rembrandt.gogh.v01' : FORMG_KEEP, OPMN_KEEP = 'rembrandt.opmn.v01', LIVE = ['running', 'stopping', 'pausing', 'paused'];
 const PRESS_MIN = -4, PRESS_MAX = 8, GESSO = '#FBFAF7';   // GESSO: the canvas, white (2026-11-16)   // as OPM-N's brush
 const TRAVEL = 100;   // the carriage's travel with the brush up, mm/s: see where S is read
 const fmt = (v, d = 1) => Number(v).toFixed(d), sgn = v => `${v >= 0 ? '+' : '−'}${fmt(Math.abs(v), 1)}°`, esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -43,8 +48,10 @@ const nums = o => ({ ...(Number.isFinite(o.pspeed) ? { speed: o.pspeed } : {}), 
 try {                                                                                 // a first visit: the brush as it is tuned on OPM-N
   // LIB-G: the brush, the canvas's place and the frames FORM-G's as they are now, so its numbers are FORM-G's; only the picture and the view its own
   // F1's first visit: GOGH's as they are — the brush, the press, the sliders, and the canvas's place of F1 · 1, run there: the RACING MOVE on its dashes
-  const gogh = F1 && !localStorage.getItem(KEEP) ? JSON.parse(localStorage.getItem('rembrandt.gogh.v01') || 'null') : null;
-  if (gogh) for (const k of ['pic', 'view', 'runPic', 'runKey', 'runFrom', 'runCut']) delete gogh[k];
+  // POST's first visit the same: GOGH's brush, press and sliders; MARKS off (the owner, 2026-12-02, of the red GT: "there were no paper strips of MARKS, I forgot them. Maybe they are no longer needed")
+  const gogh = (F1 || POST) && !localStorage.getItem(KEEP) ? JSON.parse(localStorage.getItem('rembrandt.gogh.v01') || 'null') : null;
+  if (gogh) for (const k of ['pic', 'view', 'runPic', 'runKey', 'runFrom', 'runCut', 'runTo']) delete gogh[k];
+  if (gogh && POST) gogh.marks = false;
   const mine = JSON.parse(localStorage.getItem(KEEP) || 'null'), base = VIEW ? JSON.parse(localStorage.getItem(LIBV ? 'rembrandt.gogh.v01' : FORMG_KEEP) || 'null') : mine ?? gogh;
   const opmn = base ? null : JSON.parse(localStorage.getItem(OPMN_KEEP) || 'null');
   Object.assign(S, base ?? nums(opmn ?? {}), VIEW && mine ? { ...(mine.pic ? { pic: mine.pic } : {}), ...(mine.view ? { view: mine.view } : {}) } : {});
@@ -52,10 +59,26 @@ try {                                                                           
 const save = () => { try { localStorage.setItem(KEEP, JSON.stringify(S)); } catch { } };
 // FORM-G's run as LAB's real 3 (formgplan.js, R3; the owner, 2026-11-10): a dip every 79 mm, not 95, once, where Dip every was still the old 95; the J3 compensation and no
 // slack on the machine's path. OPM-G's run as it was, by the canon
-const R3RUN = CANON_RUN ? {} : { slack: R3.slack, j3: R3.j3, ...(DABS ? { brush: dabRunsOf } : {}) };   // GOGH's: its dabs in brushRuns' place, the J3 on them
+const R3RUN = CANON_RUN ? {} : { slack: R3.slack, j3: R3.j3, ...(DABS ? { brush: POST ? postRunsOf : dabRunsOf } : {}) };   // GOGH's: its dabs in brushRuns' place, the J3 on them; POST's stamp FORM-G's zones (postplan.js)
 if (!CANON_RUN && !S.r3) { if (S.dipEvery === FORMG.every) S.dipEvery = R3.every; S.r3 = 1; save(); }
 if (!Number.isFinite(S.penSpeed)) S.penSpeed = PEN.speed;
 if (F1 && !Number.isFinite(S.race)) S.race = RACE.speed;   // RACING MOVE's speed, mm/s (f1plan.js, est.)
+if (F1) S.stage = stageOf(S.stage ?? STAGE.per0);
+if (POST && S.marks === undefined) S.marks = false;
+// POST's Brush 2 · offset (postplan.js): the angled brush's tip off the nib's, mm on the picture, → right and ↑ up; RUN 2's way on the machine alone, live by
+// /run/swap (5 mm at most a step there, SWAP_MM). The owner, 2026-12-02: "we will probably measure it on the car itself" — the crossed one, its first dab
+const SHIFT_UI = [-5, 5, 0.5];
+const shiftOf = v => { const [lo, hi, st] = SHIFT_UI, q = Math.round(Math.min(hi, Math.max(lo, +v || 0)) / st) * st; return +q.toFixed(1) || 0; };
+if (POST) S.postShift = { x: shiftOf(S.postShift?.x), y: shiftOf(S.postShift?.y) };
+const shiftNow = () => POST ? S.postShift : null;           // THE STAGES: lanes a stage, 1 → or 2 ⇄ (2026-12-02), RACE IN STAGES's
+// F1's track, drawn on the page (f1plan.js, 2026-12-01, the night): his points, the width, the canvas — this browser's, and in the journal with every run (S);
+// its canvas's place F1 · 1's, the same canvas repainted on the same place, else home's corner (One reference point)
+if (F1) {
+  if (!S.track || !Array.isArray(S.track.pts)) S.track = trackNew();
+  S.track = { pts: S.track.pts.filter(q => Array.isArray(q) && q.every(Number.isFinite)), w: trackW(S.track.w), format: formatV(S.track.format).id, every: trackEvery(S.track.every),
+    cars: (Array.isArray(S.track.cars) ? S.track.cars : []).filter(q => q && typeof q.id === 'string' && Number.isFinite(q.x) && Number.isFinite(q.y)) };   // the cars dragged onto it (2026-12-02)
+  if (!S.place?.[TRACK_ID]) S.place = { ...(S.place ?? {}), [TRACK_ID]: { ...(S.place?.['f1-stroke-40'] ?? { edgeLeft: 0, edgeBottom: 0 }) } };
+}
 if ((S.view === 'contour' || S.view === 'paint') && !document.querySelector(`[data-view="${S.view}"]`)) S.view = 'picture';   // DRAW BW and its Contour view gone from FORM-G (2026-11-16)
 // the carriage's travel, the brush up (the owner, 2026-11-10, the X belt slipped "with a crack" several times and the headlights came out in the canvas's middle:
 // the run's first move, home to the top of a 70 × 100, ~830 mm at the 180 mm/s FORM-G had taken from OPM-N, the jar on the carriage; "we must lower it"):
@@ -85,7 +108,7 @@ let SEL = DABS && !VIEW ? selOf(selStore().sel) : null, lasso = null, PAINTED = 
 const SEL_UNDO = [];
 
 // ---------- the library ----------
-const LIB = {}, IMG = {};
+const LIB = {}, IMG = {}, CARS = new Set();   // CARS: F1's cars, LIB-F1's (app/f1/cars/), dragged onto the track
 let PIC = null, SEQ = [];
 // THE JARS, the owner's 🔄 (2026-11-17; formgplan.js, withJars): app/formg/jars.json, rembrandt.py's /jars — { swaps: { pic: { jarId: { name, hex } } }, mine: { 'Jar 49': hex } };
 // his jars COLORS' numbers, the red classic's plans (CLASSIC), and the ones he mixed since. FORM-G's and GOGH's (the same jars on the same shelf, every
@@ -94,13 +117,13 @@ const JARS_ON = TAB === 'formg' || DABS;
 let JARS = { swaps: {}, mine: {} }, CLASSIC_PLANS = [];
 // a picture as it is run: in its frame, F, when one is laid (formgplan.js's framedPic); the plan's and the run's keys by it, so the card's (i) keeps the whole picture's numbers
 const picNow = id => framedPic(withJars(LIB[id], JARS.swaps[id]), S.frames[id]);
-const pk = () => `${PIC.id}${PIC.jarsKey ? `|${PIC.jarsKey}` : ''}${PIC.frame ? `|${PIC.frame.x0},${PIC.frame.y0},${PIC.frame.x1},${PIC.frame.y1}` : ''}`;   // a picture's swapped jars its own plans (withJars)
+const pk = () => `${PIC.id}${PIC.rev ? `@${PIC.rev}` : ''}${PIC.jarsKey ? `|${PIC.jarsKey}` : ''}${PIC.frame ? `|${PIC.frame.x0},${PIC.frame.y0},${PIC.frame.x1},${PIC.frame.y1}` : ''}`;   // a picture's swapped jars its own plans (withJars)
 const jarOf = id => SEQ.find(j => j.id === id);
 const opts0 = () => ({ ...DEFAULTS, speed: S.speed, travel: S.travel, tail: S.tail, lift: true, ink: true, snake: true, pause: false, cup: dipCup(), hover: ELBOW_HOVER, press: S.press, noDipUnder: 0 });
 // where the canvas may lie: from plotRun's carriage, the path not yet pressed into a wall
 const RANGE = new Map();
 function rangeOf() {
-  const key = JSON.stringify([S.speed, S.tail, S.dipEvery, S.dipLap, S.over, S.press, DABS ? [dabGap(), S.dabRun] : 0]), had = RANGE.get(pk());
+  const key = JSON.stringify([S.speed, S.tail, S.dipEvery, S.dipLap, S.over, S.press, DABS ? [dabGap(), S.dabRun, shiftNow()] : 0]), had = RANGE.get(pk());
   if (had?.key === key) return had;
   const P = plan(), R = rowsOf(PIC, P, S.dipEvery, S.dipLap, CANON_RUN, R3RUN), r = plotRun({ ...opts0(), rows: R.ps.length }, R.groups.map(g => ({ key: 'DRAG', ps: g.map(i => R.ps[i]), why: null })));
   const out = { key, ...placeRange(PIC, r.carriage, reach()) };
@@ -147,19 +170,20 @@ const PLAN = new Map(), RUNS = new Map();
 // written in the journal's DRAG (`join`), so FROM THE BREAK makes a run of before it again as it ran, its cells one by one
 let JOIN_RUN = 'all', STROKE_RUN = STROKE_DROPS;   // and a long stroke's drops (formgplan.js, STROKE_DROPS, 2026-11-17's evening), the journal's `strokeDrops`
 function plan() {                                                                     // the list's colours
-  const key = JSON.stringify([S.over, S.dipLap, CANON_RUN ? S.dipEvery : 0, JOIN_RUN, STROKE_RUN, DABS ? [dabGap(), S.dabRun] : 0]);
-  if (PLAN.get(pk())?.key !== key) PLAN.set(pk(), { key, passes: DABS ? passesV(PIC, { gap: dabGap(), run: S.dabRun }) : passesOf(PIC, { over: S.over, lap: S.dipLap, ...(CANON_RUN ? { canon: true, every: S.dipEvery } : { join: JOIN_RUN, strokeDrops: STROKE_RUN }) }) });
+  const key = JSON.stringify([S.over, S.dipLap, CANON_RUN ? S.dipEvery : 0, JOIN_RUN, STROKE_RUN, DABS ? [dabGap(), S.dabRun, shiftNow()] : 0]);
+  if (PLAN.get(pk())?.key !== key) PLAN.set(pk(), { key, passes: DABS ? (POST ? postPasses : passesV)(PIC, { gap: dabGap(), run: S.dabRun, shift: shiftNow() }) : passesOf(PIC, { over: S.over, lap: S.dipLap, ...(CANON_RUN ? { canon: true, every: S.dipEvery } : { join: JOIN_RUN, strokeDrops: STROKE_RUN }) }) });
   return PLAN.get(pk()).passes;
 }
-// the run from a line of the list on; the pause before the second layer's first says what it is
-function paintRun(from = 0) {
+// the run from a line of the list on; the pause before the second layer's first says what it is. `to`: the line it stops before (POST's RUN 1 · VERTICAL, its
+// Layer 1 alone); none, the list's end
+function paintRun(from = 0, to = undefined) {
   if (!PIC) return EMPTY;
-  const mk = marksNow(), key = JSON.stringify([pk(), S.speed, S.travel, S.tail, S.wipe, S.press, S.dipEvery, S.dipLap, S.over, hereNow(), dipCup(), from, mk ? mk.strips.map(q => q.no) : 0, JOIN_RUN, STROKE_RUN, DABS ? [dabGap(), S.dabRun] : 0]);
+  const mk = marksNow(), key = JSON.stringify([pk(), S.speed, S.travel, S.tail, S.wipe, S.press, S.dipEvery, S.dipLap, S.over, hereNow(), dipCup(), from, to ?? null, mk ? mk.strips.map(q => q.no) : 0, JOIN_RUN, STROKE_RUN, DABS ? [dabGap(), S.dabRun, shiftNow()] : 0]);
   if (RUNS.has(key)) return RUNS.get(key);
-  const passes = plan().slice(from);
+  const passes = plan().slice(from, to ?? undefined);
   if (!passes.length) return EMPTY;
   const R = rowsOf(PIC, passes, S.dipEvery, S.dipLap, CANON_RUN, { ...R3RUN, marks: mk?.M }), name = id => jarOf(id)?.name ?? id;
-  const r = plotRun({ ...runOpts(R.ps.length), press: S.press, noDipUnder: 0 }, R.groups.map((g, k) => ({ key: 'DRAG', ps: g.map(i => R.ps[i]), why: !k ? null : passes[k].layer === 2 && passes[k - 1].layer === 1 ? `the first layer is done: let it dry. Then wipe the brush, put ${name(passes[k].pencil)} in the cup, Continue` : passes[k].layer === 1 && passes[k - 1].layer === 0 ? `the ${jarOf(passes[k - 1].pencil)?.ground ? 'background' : 'layer under'} is done: let it dry. Then wipe the brush, put ${name(passes[k].pencil)} in the cup, Continue` : `wipe the brush, put ${name(passes[k].pencil)} in the cup, then Continue` })));
+  const r = plotRun({ ...runOpts(R.ps.length), press: S.press, noDipUnder: 0 }, R.groups.map((g, k) => ({ key: 'DRAG', ps: g.map(i => R.ps[i]), why: !k ? null : passes[k].layer === 2 && passes[k - 1].layer === 1 ? `the first layer is done: let it dry. Then wipe the brush, put ${name(passes[k].pencil)} in the cup, Continue` : passes[k].layer === 1 && passes[k - 1].layer === 0 ? `the ${jarOf(passes[k - 1].pencil)?.ground ? 'background' : F1 ? 'track' : 'layer under'} is done: let it dry. Then wipe the brush, put ${name(passes[k].pencil)} in the cup, Continue` : `wipe the brush, put ${name(passes[k].pencil)} in the cup, then Continue` })));
   const n = plan().length, rows = from ? R.info.map(q => ({ ...q, label: q.label.replace(/^(\d+)\/\d+ · /, (_, k) => `${from + +k}/${n} · `) })) : R.info;   // a line's number in the whole list, a run from a later line too
   const out = { key, ...r, blocks: wipeBlocks(r.blocks, S.wipe), rows, lifts: R.lifts, mm: passes.reduce((a, q) => a + q.mm, 0), passes };
   if (RUNS.size > 6) RUNS.clear();
@@ -230,7 +254,7 @@ async function start(key, blocks, info, log) {
     if (st && !(st.hand >= 1)) { alert('The cup at hand (INK-Y): restart rembrandt.py first — the one running does not know it yet. Nothing was sent.'); return; }
   }
   try {
-    RUN = blocks; RUN_INFO = info; RUN_KEY = key; S.runPic = S.pic; S.runFrom = info.from ?? 0; S.runCut = info.cut?.k ?? null; S.runKey = key; save();   // the picture this run is of: the page keeps to it while it runs (runPicture); the line it started from, for PROGRESS
+    RUN = blocks; RUN_INFO = info; RUN_KEY = key; S.runPic = S.pic; S.runFrom = info.from ?? 0; S.runTo = info.to ?? null; S.runCut = info.cut?.k ?? null; S.runKey = key; save();   // the picture this run is of: the page keeps to it while it runs (runPicture); the line it started from, for PROGRESS
     const r = await fetch('/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ blocks, log }) });
     $('#runState').textContent = await r.text();
   } catch { $('#runState').textContent = 'start rembrandt.py'; }
@@ -245,29 +269,45 @@ const remoteRows = (R, from = 0, C = null) => {
   const W = from || C ? { mm0: Math.round(mm0 + f * R.mm), run: Math.round(R.mm * (1 - f)), all: Math.round(all.reduce((a, q) => a + q.mm, 0)), s: Math.round(paintRun().seconds) } : null;
   return { colours: R.passes.map((q, i) => { const j = jarOf(q.pencil); return { name: j?.name ?? q.pencil, hex: j?.hex ?? '#7F7F7F', code: j?.code || '', cells: q.cells, n: from + i + 1, of: all.length, ...(W ? { whole: W } : {}) }; }), rows: R.rows.map(q => ({ c: q.pass, cells: q.cells ?? [] })) };
 };
-$('#btnDrag').onclick = async () => {
+// POST's RUN 1 · VERTICAL and RUN 2 · HORIZONTAL: DRAG of one layer's lines alone, each its own key (README's canon, "Run keys keep their meaning"); in the journal
+// a DRAG (`pass: 'drag'`, its `to` and `post`), so the wand, FROM THE BREAK and the remote read it as one
+const POST_ASK = {
+  0: { title: 'STAMP', go: '▶ STAMP', text: 'Layer 0, the stamp, the nib: the grey first — its contour, its drops, then one drag round it in arcs, no dip — then its fill, then the three creams; every fill in stripes of three legs top to bottom, down, up, down, as FORM-G paints a zone: an area\'s drops first, a dip each, then the snake and back, no dip.' },
+  1: { title: 'VERTICAL', go: '▶ VERTICAL', text: 'Layer 1, the nib: every dab upright, down the picture, a dip each.' },
+  2: { title: 'HORIZONTAL', go: '▶ HORIZONTAL', text: 'Layer 2 on the dry first, the angled brush: every dab across, left to right, a dip each. The angled brush in the holder, its mark as before; ELBOW LIVE · BRUSH and JAR set for it (TEST BRUSH, TEST JAR); Brush 2 · offset as measured.' },
+};
+$('#btnDrag').onclick = () => dragGo();
+$('#btnRun0')?.addEventListener('click', () => dragGo(0));
+$('#btnRun1')?.addEventListener('click', () => dragGo(1));
+$('#btnRun2')?.addEventListener('click', () => dragGo(2));
+async function dragGo(L) {
   await loadInk();
   if (!PIC) return;
-  let R = paintRun(), from = 0;
+  const span = L !== undefined ? layerRange(plan(), L) : null;
+  if (L !== undefined && !span) return warn(`${POST_ASK[L].title}: this picture has no ${['stamp', 'vertical', 'horizontal'][L]} layer.`);
+  const r0 = span?.from ?? 0, to = span?.to;
+  let R = paintRun(r0, to), from = r0;
   if (lastSt && LIVE.includes(lastSt.state)) return warn('A run is on: STOP it first.');
+  if (F1 && S.pic === TRACK_ID && S.track.pts.length < 2) return warn('DRAG DABS: no track yet — P, its middle line.');
   if (!R.rows.length) return warn('Nothing to paint.');
   const bare = DABS ? plan().filter(q => !q.tracks).map(q => jarOf(q.pencil)?.name ?? q.pencil) : [];   // + ADD COLOR's jar with no dab yet: its pause would ask for it for nothing
   if (bare.length) return warn(`Not run: ${esc(bare.join(', '))} has no dab yet — paint some with the brush (B), or reload the picture.`);
   if (R.fault) return warn(`Not run: the plan is wrong — ${R.fault}.`);
   if (walls(R)) return warn(walls(R));
   if (cupProblem(cup())) return warn(`DRAG dips in ${cupName()}: ${cupProblem(cup())}`);
-  const whole = R.passes, B = await lastBreak(), BP = B ? breakPlan(B) : null;
+  const whole = R.passes, B0 = await lastBreak(), B = B0 && (!POST || (B0.st.post?.run ?? -1) === (L ?? -1)) ? B0 : null, BP = B ? breakPlan(B) : null;   // POST: a run's own break
   // no text under the list (the owner, 2026-11-16, of its paragraph: "it is not needed, it covers the buttons"): the title, the jar first, the list, Start from
   const brk = BP ? { label: BP.no ? '⤵ FROM THE BREAK · not here' : `⤵ FROM THE BREAK · ${BP.jar} · cell ${BP.cell ?? '—'} · ${fmt(BP.pct, 0)} %`, title: BP.no ? `The journal's last DRAG broke off, but not to go on with here: ${BP.no}.` : BP.say } : null;
-  const a = await askDraw(R.passes, '', { from: whole.length > 1 ? { passes: whole, pick: i => { from = i; R = paintRun(i); return { passes: R.passes, text: '' }; } } : null, brk });
+  const say = L !== undefined ? POST_ASK[L].text : '';
+  const a = await askDraw(R.passes, say, { from: whole.length > 1 ? { passes: whole, n0: r0, pick: i => { from = r0 + i; R = paintRun(from, to); return { passes: R.passes, text: say }; } } : null, brk, ...(L !== undefined ? { title: POST_ASK[L].title, go: POST_ASK[L].go } : {}) });
   if (!a) return;
   if (a === 'break') return fromBreak(BP);
   if (R.fault) return warn(`Not run: the plan is wrong — ${R.fault}.`);               // the run from a later jar: its own plan
   if (walls(R)) return warn(walls(R));
   S.view = 'drag'; RUN_PRESS = S.press; save(); showKeys(); kick();
-  await start('drag', R.blocks, { seconds: R.seconds, rows: R.rows, passes: R.passes.map(q => q.pencil), from },
-    logOf({ pass: 'drag', ...(pressOk() ? { pressed_bottom_mm: Math.round(pressOk() * 10) / 10 } : {}), settings: setNow(), cup: dipCup(), travel: S.travel, remote: remoteRows(R, from), from, full: R.blocks.length, ...(from ? { from_colour: jarOf(R.passes[0].pencil)?.name ?? R.passes[0].pencil } : {}), estimate_s: Math.round(R.seconds) }));
-};
+  await start('drag', R.blocks, { seconds: R.seconds, rows: R.rows, passes: R.passes.map(q => q.pencil), from, ...(to !== undefined ? { to } : {}) },
+    logOf({ pass: 'drag', ...(pressOk() ? { pressed_bottom_mm: Math.round(pressOk() * 10) / 10 } : {}), settings: setNow(), cup: dipCup(), travel: S.travel, remote: remoteRows(R, from), from, ...(to !== undefined ? { to } : {}), ...(L !== undefined ? { post: { run: L, layer: LAYER_SAY[L], brush: L === 2 ? 'the angled brush' : 'the nib', ...(L === 2 ? { shift: shiftNow() } : {}) } } : {}), full: R.blocks.length, ...(from ? { from_colour: jarOf(R.passes[0].pencil)?.name ?? R.passes[0].pencil } : {}), estimate_s: Math.round(R.seconds) }));
+}
 
 // ---------- REPAINT: the wand's dabs painted again, at a stop (2026-11-28; goghplan.js, repaintPic) ----------
 // One colour's dabs the wand (W) selected, painted again as DRAG paints them — the sliders as they are, every dab a dip of its own, there and nowhere else —
@@ -318,19 +358,65 @@ function raceRun() {
   if (!T) return EMPTY;
   const c = dipCup(), key = JSON.stringify([pk(), S.race, S.travel, S.tail, S.press, hereNow(), !!c.hand]);
   if (RACES.has(key)) return RACES.get(key);
-  const W = raceOf(T);
+  const W = T.pts ? drawnRaceOf(T) : raceOf(T);                                    // the track he drew, or F1 · 1's of arcs
   if (!W) return EMPTY;
-  const o = { cw: PIC.w, ch: PIC.h }, row = partsOf(W.way).map(g => ({ ...machinePiece(g, o), tilt: 0, row: 1 }));
+  const o = { cw: PIC.w, ch: PIC.h }, row = (T.pts ? racePiecesOf(W.pts, PIC.w, PIC.h) : partsOf(W.way).map(g => machinePiece(g, o))).map(g => ({ ...g, tilt: 0, row: 1 }));
   const r = plotRun({ ...DEFAULTS, speed: S.race, travel: S.travel, tail: S.tail, lift: true, ink: false, snake: false, pause: false, press: S.press, hover: ELBOW_HOVER, here: hereNow(), rows: 1 }, [{ key: 'RACE', ps: [row], why: null }]);
   const H = c.hand ? handDip(c, 0) : null, blocks = H ? [{ ...H[0], dip: false }, { ...H[5], dip: false }, ...r.blocks.slice(1)] : r.blocks;
-  const out = { key, ...r, blocks, rows: [{ label: `RACING MOVE · ${W.lanes} lanes`, cells: [] }], mm: W.mm, lanes: W.lanes, pitch: W.pitch, passes: [] };
+  const out = { key, ...r, blocks, rows: [{ label: `RACING MOVE · ${W.lanes} lanes`, cells: [] }], mm: W.mm, lanes: W.lanes, pitch: W.pitch, tight: W.tight ?? 0, passes: [] };
   if (RACES.size > 4) RACES.clear();
   RACES.set(key, out);
   return out;
 }
+// ---------- THE STAGES: F1's drops and its race a stage at a time (2026-12-02; f1plan.js, stagesOf) ----------
+// The owner, 2026-12-02: "split the track somehow, so the paint does not dry … 15–20 seconds is enough for me"; "at least one lane one way, from the start to
+// the finish. And the second option — start, finish, start". RACE IN STAGES, its own key, → or ⇄: one run, stage after stage — its drops, a dip a drop, as
+// DRAG DABS lays them, then at once its race over them, no dip, at Speed · race — so no drop waits long for the brush, and every race is a film of its own.
+// RACING MOVE stays as it was, no dip ever: the same night it had taken the stages when → or ⇄ was on, and dipped for drops DRAG DABS had laid already (the
+// owner: "something went off, Emile does not race over the canvas but dips the brush in the jar again"). Its own pass in the journal, 'stages'
+const STAGERUNS = new Map();
+const stageSay = (s, n, i) => `Stage ${i + 1}/${n} · ${s.ks.length > 1 ? `lanes ${s.ks[0] + 1} ⇄ ${s.ks.at(-1) + 1}` : `lane ${s.ks[0] + 1} →`}`;
+function stagesRun() {
+  const T = trackNow();
+  if (!T?.pts || !PIC) return EMPTY;
+  const c = dipCup(), per = stageOf(S.stage), key = JSON.stringify([pk(), per, S.race, S.speed, S.travel, S.tail, S.wipe, S.press, S.dipEvery, S.dipLap, hereNow(), c, dabGap(), S.dabRun]);
+  if (STAGERUNS.has(key)) return STAGERUNS.get(key);
+  const W = stagesOf(T, per);
+  if (!W) return EMPTY;
+  const j0 = PIC.jars[0], cellNo = new Map(j0.cells.map(q => [legKey(q.legs[0]), q.n])), n = W.stages.length, blocks = [], rows = [];
+  let seconds = 0, dips = 0, pastWall = 0, pastMax = 0, gone = 0, fault = '', home = null;
+  const add = (r, labels) => {   // a run's blocks after those before it, its rows numbered on; its home kept for the very end
+    const off = rows.length;
+    for (const b of r.blocks) { if (b.home) { home = b; continue; } blocks.push(b.row > 0 ? { ...b, row: b.row + off } : b); }
+    rows.push(...labels);
+    seconds += r.seconds; dips += r.dips || 0; pastWall += r.pastWall || 0; pastMax = Math.max(pastMax, r.pastMax || 0); gone += r.gone || 0; fault ||= r.fault || '';
+  };
+  W.stages.forEach((s, i) => {
+    const say = stageSay(s, n, i);
+    if (s.drops.length) {                                                             // its drops, as DRAG DABS lays them: a dab a dip; their cells the picture's own numbers
+      const sub = { ...PIC, jars: [{ ...j0, cells: s.drops.map(([p, q], k) => ({ n: k + 1, legs: [legOfWay(p, q)] })) }] };
+      const passes = passesV(sub, { gap: dabGap(), run: S.dabRun }), R = rowsOf(sub, passes, S.dipEvery, S.dipLap, CANON_RUN, { ...R3RUN });
+      const r = plotRun({ ...runOpts(R.ps.length), press: S.press, noDipUnder: 0 }, R.groups.map(g => ({ key: 'DRAG', ps: g.map(k => R.ps[k]), why: null })));
+      const own = k => cellNo.get(legKey(sub.jars[0].cells[k - 1]?.legs[0] ?? [])) ?? k;
+      add({ ...r, blocks: wipeBlocks(r.blocks, S.wipe) }, R.info.map((q, k) => ({ ...q, label: `${say} · drop ${k + 1}/${R.info.length}`, cells: (q.cells ?? []).map(([m, ...x]) => [own(m), ...x]) })));
+    }
+    const row = racePiecesOf(s.pts, PIC.w, PIC.h).map(g => ({ ...g, tilt: 0, row: 1 }));   // then its race, as RACING MOVE runs it: no dip, the cup at hand's opening first
+    const r = plotRun({ ...DEFAULTS, speed: S.race, travel: S.travel, tail: S.tail, lift: true, ink: false, snake: false, pause: false, press: S.press, hover: ELBOW_HOVER, here: hereNow(), rows: 1 }, [{ key: 'RACE', ps: [row], why: null }]);
+    const H = c.hand ? handDip(c, 0) : null;
+    add({ ...r, blocks: H ? [{ ...H[0], dip: false }, { ...H[5], dip: false }, ...r.blocks.slice(1)] : r.blocks }, [{ label: `${say} · race ${mmSay(s.mm)}`, cells: [] }]);
+  });
+  if (home) blocks.push({ ...home, row: rows.length });
+  const out = { key, blocks, rows, seconds, dips, pastWall, pastMax, gone, fault, mm: W.mm, per, stages: n, lanes: W.lanes, pitch: W.pitch, tight: W.tight ?? 0, drops: W.drops, longest: Math.max(...W.stages.map(s => s.mm)), passes: [] };
+  if (STAGERUNS.size > 4) STAGERUNS.clear();
+  STAGERUNS.set(key, out);
+  return out;
+}
+const stagesNow = () => F1 && !!trackNow()?.pts;
 function askRace(R) {
   const box = $('#raceAsk');
-  $('#raceAskText').textContent = `No dip: the brush drags the asphalt laid by hand — still wet? ${R.lanes} lanes ${fmt(R.pitch, 0)} mm apart, a snake, the brush down from the first lane's start to the last's end: ${mmSay(R.mm)}, ${hms(R.seconds)} at ${fmt(S.race, 0)} mm/s, pressed at ${sgn(S.press)} (est.).`;
+  $('#raceAskText').textContent = R.per ? `In stages, ${R.per > 1 ? '⇄ start, finish, start' : '→ start to finish'}: ${R.stages} stage${R.stages > 1 ? 's' : ''} of ${R.per} lane${R.per > 1 ? 's' : ''} of ${R.lanes}, ${fmt(R.pitch, 1)} mm apart — each its drops first, a dip a drop (${R.drops} in all), then at once its race over them, no dip, the brush down from its lanes' start to their end: ≈ ${mmSay(R.longest)} a stage at most, ≈ ${hms(R.longest / S.race)} at ${fmt(S.race, 0)} mm/s; the race ${mmSay(R.mm)} in all, the whole run ≈ ${hms(R.seconds)}, pressed at ${sgn(S.press)} (est.). The drops' jar in the cup?${R.tight ? ` ${R.tight} corner${R.tight > 1 ? 's' : ''} tighter than half the width: the inner lanes pinch there.` : ''}`
+    : `No dip: the brush drags the asphalt laid by hand — still wet? ${R.lanes} lanes ${fmt(R.pitch, 1)} mm apart, the outer two on its edges, through the drops, a snake, the brush down from the first lane's start to the last's end: ${mmSay(R.mm)}, ${hms(R.seconds)} at ${fmt(S.race, 0)} mm/s, pressed at ${sgn(S.press)} (est.).${R.tight ? ` ${R.tight} corner${R.tight > 1 ? 's' : ''} tighter than half the width: the inner lanes pinch there, the brush stopping a moment at each pinch.` : ''}`;
+  $('#raceAskTitle').textContent = R.per ? 'RACE IN STAGES' : 'RACING MOVE';
   box.hidden = false; $('#raceGo').focus();
   return new Promise(ok => {
     const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(false); } };
@@ -345,6 +431,7 @@ $('#btnRace')?.addEventListener('click', async () => {
   if (!PIC) return;
   if (lastSt && LIVE.includes(lastSt.state)) return warn('RACING MOVE: a run is on — STOP it first.');
   if (!trackNow()) return warn(S.frames[S.pic] ? 'RACING MOVE: the whole picture only — take the frame away (F).' : 'RACING MOVE: this picture has no track.');
+  if (trackNow().pts && trackNow().pts.length < 2) return warn('RACING MOVE: no track yet — P, its middle line.');
   const R = raceRun();
   if (!R.blocks.length) return warn('RACING MOVE: nothing to run.');
   if (R.fault) return warn(`Not run: the plan is wrong — ${R.fault}.`);
@@ -353,6 +440,25 @@ $('#btnRace')?.addEventListener('click', async () => {
   RUN_PRESS = S.press; save(); showKeys(); kick();
   await start('race', R.blocks, { seconds: R.seconds, rows: R.rows, passes: [], from: 0 },
     logOf({ pass: 'race', settings: setNow(), travel: S.travel, full: R.blocks.length, estimate_s: Math.round(R.seconds), race: { lanes: R.lanes, pitch: R.pitch, speed: S.race, mm: Math.round(R.mm), dip: false } }));
+});
+
+// RACE IN STAGES (2026-12-02): THE STAGES' own key — RACING MOVE never dips
+$('#btnStages')?.addEventListener('click', async () => {
+  await loadInk();
+  if (!PIC) return;
+  if (lastSt && LIVE.includes(lastSt.state)) return warn('RACE IN STAGES: a run is on — STOP it first.');
+  if (!stagesNow()) return warn(S.frames[S.pic] ? 'RACE IN STAGES: the whole picture only — take the frame away (F).' : 'RACE IN STAGES: the track only — P, its middle line.');
+  if (trackNow().pts.length < 2) return warn('RACE IN STAGES: no track yet — P, its middle line.');
+  const R = stagesRun();
+  if (!R.blocks.length) return warn('RACE IN STAGES: nothing to run.');
+  if (R.fault) return warn(`Not run: the plan is wrong — ${R.fault}.`);
+  if (walls(R)) return warn(walls(R));
+  if (R.drops && cupProblem(cup())) return warn(`The stages dip in ${cupName()}: ${cupProblem(cup())}`);
+  if (!await askRace(R)) return;
+  S.view = 'drag'; RUN_PRESS = S.press; save(); showKeys(); kick();
+  await start('stages', R.blocks, { seconds: R.seconds, rows: R.rows, passes: [], from: 0 },
+    logOf({ pass: 'stages', settings: setNow(), cup: dipCup(), travel: S.travel, full: R.blocks.length, estimate_s: Math.round(R.seconds),
+      stages: { per: R.per, n: R.stages, lanes: R.lanes, pitch: R.pitch, drops: R.drops, speed: S.race, mm: Math.round(R.mm), longest: Math.round(R.longest) } }));
 });
 
 // ---------- FROM THE BREAK ----------
@@ -408,7 +514,7 @@ function breakPlanAs(B) {
   if (from < 0 || from >= all.length) return no(`it started from ${st.from_colour}, not in the list here`);
   const here = hereNow();
   if (st.here && Math.hypot(here.x - st.here.x, here.y - st.here.y) > 0.05) return no(`the canvas lay elsewhere then (its centre X ${fmt(st.here.x, 1)} · Y ${fmt(st.here.y, 1)}, here X ${fmt(here.x, 1)} · Y ${fmt(here.y, 1)}): set The canvas as it was, left ${set.place?.edgeLeft} · bottom ${set.place?.edgeBottom}`);
-  const R = paintRun(from), full = st.full ?? st.blocks, cut = st.cut ?? 0, pre = st.pre ?? 0;
+  const R = paintRun(from, st.to ?? undefined), full = st.full ?? st.blocks, cut = st.cut ?? 0, pre = st.pre ?? 0;   // POST's RUN 1: its Layer 1 alone
   if (R.fault) return no(`the plan is wrong — ${R.fault}`);
   if (R.blocks.length !== full) return no(`the plan here is not the one that ran: ${full} steps then, ${R.blocks.length} here — the settings, THE JARS or the marks changed since`);
   const toFull = s => s < pre ? null : s + cut;
@@ -442,9 +548,9 @@ async function fromBreak(BP) {
   if (!confirm(`FROM THE BREAK · ${PIC.title}\n\n${BP.say}`)) return;
   const { R, C, from, B } = BP;
   S.view = 'drag'; RUN_PRESS = S.press; save(); showKeys(); kick();
-  await start('drag', C.blocks, { seconds: C.seconds, rows: R.rows, passes: R.passes.map(q => q.pencil), from, cut: C, full: R.blocks },
+  await start('drag', C.blocks, { seconds: C.seconds, rows: R.rows, passes: R.passes.map(q => q.pencil), from, ...(Number.isInteger(B.st.to) ? { to: B.st.to } : {}), cut: C, full: R.blocks },
     logOf({ pass: 'drag', ...(pressOk() ? { pressed_bottom_mm: Math.round(pressOk() * 10) / 10 } : {}), settings: setNow(), cup: dipCup(), travel: S.travel, remote: remoteRows(R, from, C),
-      from, full: R.blocks.length, cut: C.offset, pre: C.pre, ...(CANON_RUN ? {} : { join: B.st.join ?? null, strokeDrops: B.st.strokeDrops ?? null }), resume: { of: B.st.at, broke: B.at, at_block: BP.at, from_block: BP.k, row: BP.row, colour: BP.jar, cell: BP.cell ?? null },
+      from, ...(Number.isInteger(B.st.to) ? { to: B.st.to } : {}), ...(B.st.post ? { post: B.st.post } : {}), full: R.blocks.length, cut: C.offset, pre: C.pre, ...(CANON_RUN ? {} : { join: B.st.join ?? null, strokeDrops: B.st.strokeDrops ?? null }), resume: { of: B.st.at, broke: B.at, at_block: BP.at, from_block: BP.k, row: BP.row, colour: BP.jar, cell: BP.cell ?? null },
       ...(from ? { from_colour: jarOf(R.passes[0].pencil)?.name ?? R.passes[0].pencil } : {}), estimate_s: Math.round(C.seconds) }));
 }
 // its checks, OPM-N's: the plan, the walls, the debug of the pen's downs (strokes.js, landingCheck): every mm of every line with the pen down → a warning, or the debug
@@ -493,7 +599,7 @@ function askDraw(passes, text, o = {}) {
   const box = $('#drawAsk');
   const show = (passes, text) => {
     $('#drawAskText').textContent = text; $('#drawAskText').style.display = text ? '' : 'none';
-    $('#drawGo').textContent = o.pen ? '✎ DRAW BW' : o.repaint ? '⟲ REPAINT' : '▶ DRAG';
+    $('#drawGo').textContent = o.pen ? '✎ DRAW BW' : o.repaint ? '⟲ REPAINT' : o.go ?? '▶ DRAG';
     $('#drawAskList').style.display = o.pen ? 'none' : '';                         // the class's display wins over hidden
     if (o.pen) {                                                                      // DRAW BW: the pen, no jar
       $('#drawAskTitle').textContent = `DRAW BW ${NAME} · ${PIC.title} · the contour in one pen`;
@@ -508,7 +614,7 @@ function askDraw(passes, text, o = {}) {
       $('#drawAskList').innerHTML = runRows(passes);
       return;
     }
-    $('#drawAskTitle').textContent = `DRAG ${NAME} · ${PIC.title} · ${passes.length} line${passes.length === 1 ? '' : 's'} of the list`;
+    $('#drawAskTitle').textContent = `${o.title ?? 'DRAG'} ${NAME} · ${PIC.title} · ${passes.length} line${passes.length === 1 ? '' : 's'} of the list`;
     $('#drawAskFirst').innerHTML = `<i class="sw" style="background:${first.hex}"></i><span class="pt"><span class="k">In the cup first</span><b>${esc(first.name)}</b><span>${esc(first.code || '')}</span></span>`;
     $('#drawAskList').innerHTML = runRows(passes);
   };
@@ -524,7 +630,7 @@ function askDraw(passes, text, o = {}) {
   }
   if (o.from) {
     const sel = $('#drawFrom');
-    sel.innerHTML = o.from.passes.map((q, i) => `<option value="${i}">${i + 1} · ${esc(jarOf(q.pencil)?.name ?? q.pencil)}</option>`).join('');
+    sel.innerHTML = o.from.passes.map((q, i) => `<option value="${i}">${(o.from.n0 ?? 0) + i + 1} · ${esc(jarOf(q.pencil)?.name ?? q.pencil)}</option>`).join('');   // POST's RUN 2: the list's own numbers
     sel.value = '0';
     sel.onchange = () => { const v = o.from.pick(+sel.value); show(v.passes, v.text); };
   }
@@ -770,12 +876,12 @@ function swapLive(k) {
   if (!DABS || VIEW || !['drag', 'repaint'].includes(RUN_KEY) || !RUN_INFO || S.pic !== S.runPic) return false;
   clearTimeout(swapT);
   swapT = setTimeout(async () => {
-    const what = k === 'gap' ? `Gap ${DAB_SAY.gap(dabGap())}` : `Run ${DAB_SAY.run(S.dabRun)}`, q0 = RUN_KEY === 'repaint' ? selOf(selStore().run) : null;   // REPAINT's: its own selection again (2026-11-28)
-    const R = q0 ? repaintRun(repaintPic(PIC, q0.line, q0.keys)) : paintRun(RUN_INFO.from ?? 0), C = !q0 && RUN_INFO.cut ? cutOf(R, RUN_INFO.cut.k) : null, B = C ? C.blocks : R.blocks;
+    const what = k === 'shift' ? `Brush 2 · offset → ${S.postShift.x} · ↑ ${S.postShift.y} mm` : k === 'gap' ? `Gap ${DAB_SAY.gap(dabGap())}` : `Run ${DAB_SAY.run(S.dabRun)}`, q0 = RUN_KEY === 'repaint' ? selOf(selStore().run) : null;   // REPAINT's: its own selection again (2026-11-28)
+    const R = q0 ? repaintRun(repaintPic(PIC, q0.line, q0.keys)) : paintRun(RUN_INFO.from ?? 0, RUN_INFO.to), C = !q0 && RUN_INFO.cut ? cutOf(R, RUN_INFO.cut.k) : null, B = C ? C.blocks : R.blocks;
     if (!lastSt || !LIVE.includes(lastSt.state)) return;
     if (B.length !== lastSt.blocks) return warn(`${what}: not live — the plan here is not the one that runs (${B.length} steps, ${lastSt.blocks} there); from the next DRAG.`);
     try {
-      const r = await fetch('/run/swap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ blocks: B, log: { by: k, dabs: { gap: dabGap(), run: S.dabRun } } }) });
+      const r = await fetch('/run/swap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ blocks: B, log: { by: k, dabs: { gap: dabGap(), run: S.dabRun }, ...(POST ? { shift: shiftNow() } : {}) } }) });
       if (r.status === 404) return warn(`${what}: not live — restart rembrandt.py (it learnt /run/swap on 2026-11-22); from the next DRAG.`);
       const q = await r.json().catch(() => null);
       if (!r.ok || !q?.ok) return warn(`${what}: not live — ${esc(q?.message ?? r.status)}; from the next DRAG.`);
@@ -786,6 +892,24 @@ function swapLive(k) {
   return true;
 }
 document.querySelectorAll('.dabsl input[data-dab]').forEach(sl => { sl.oninput = () => setDab(sl.dataset.dab, +sl.value); });
+// POST's Brush 2 · offset, → and ↑ (SHIFT_UI): the next RUN 2, or live in one
+function showShift() {
+  if (!POST || !$('#shiftXSl')) return;
+  for (const k of ['x', 'y']) { const sl = $(`#shift${k.toUpperCase()}Sl`), v = S.postShift[k]; if (document.activeElement !== sl) sl.value = v; $(`#shift${k.toUpperCase()}Now`).textContent = `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmt(Math.abs(v), 1)} mm`; }
+}
+function setShift(k, v) {
+  if (!POST) return;
+  const now = shiftOf(v);
+  if (now === S.postShift[k]) return showShift();
+  S.postShift = { ...S.postShift, [k]: now };
+  settle(); showShift();
+  if (lastSt && LIVE.includes(lastSt.state) && !swapLive('shift')) warn('Brush 2 · offset: from the next HORIZONTAL — the run on is not this page\'s.');
+}
+if (POST) {
+  for (const k of ['x', 'y']) { const sl = $(`#shift${k.toUpperCase()}Sl`); if (sl) { [sl.min, sl.max, sl.step] = SHIFT_UI; sl.oninput = () => setShift(k, +sl.value); } }
+  document.querySelectorAll('[data-shift]').forEach(b => { b.onclick = () => setShift(b.dataset.shift, S.postShift[b.dataset.shift] + +b.dataset.step); });
+  showShift();
+}
 document.querySelectorAll('.dabsl button[data-dab]').forEach(b => { b.onclick = () => { const k = b.dataset.dab; setDab(k, dabNow(k) + +b.dataset.step); }; });
 document.querySelectorAll('#elbowBrush [data-btrim]').forEach(b => { b.onclick = () => setElbow(S.press + +b.dataset.btrim); });
 
@@ -818,6 +942,9 @@ function drawLegs(c, passes, dim = 1) {
     const j = jarOf(P.pencil);
     const f = focusLine(); c.strokeStyle = j.hex; c.globalAlpha = dim * (!f || f === P.pencil ? 1 : 0.07);
     for (const q of P.byCell) { legsPath(c, q); c.stroke(); }
+    // POST's stamp: its contour, the one run whose brush goes round in arcs — a sausage the nib wide, its drag's own way (the owner, 2026-12-03: "a contour for the
+    // stamp, exactly as a sausage … the only run when the brush drives in a semicircle, as an exception")
+    if (P.contour) { const q = new Path2D(); contourPath(q, P.contour); onMm(c, () => { c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = PIC.pitch ?? 4; c.stroke(q); }); }
   }
   c.globalAlpha = 1;
 }
@@ -872,15 +999,25 @@ function shapesPath(legs, o) {
   for (const l of legs) { legShape(l, o).forEach(([u, v], i) => i ? q.lineTo(u, v) : q.moveTo(u, v)); if (!PIC.drop) q.closePath(); }
   return q;
 }
+// POST's stamp (postplan.js): FORM-G's zones, the paint smeared by the snake — its legs side by side, a column wide, flat
+function stampPath(legs) {
+  const q = new Path2D(), c = (PIC.pitch ?? 4) / 2;
+  for (const [x, a, b] of legs) q.rect(x - c, Math.min(a, b), 2 * c, Math.abs(a - b));
+  return q;
+}
 function drawDrops(c, hair = false) {
   const tint = PIC.drop !== true, outline = PIC.drop || PIC.nib, o = shapeOpts(), key = `${pk()}|${JSON.stringify(o)}`, lines = plan().map(P => {
-    const j = jarOf(P.pencil), path = pathOf('drop', P, key, () => shapesPath(ownLegs(P), { ...o, allSeeds: !!j?.seeds }));
-    return { path, ground: !!j.ground, master: hair ? masterOf(P) : null, a: veil(P), line: tint ? shade(j.hex) : DROP_LINE, fill: tint ? j.hex : DROP_FILL };
+    const j = jarOf(P.pencil), path = pathOf('drop', P, key, () => j?.postage ? stampPath(ownLegs(P)) : shapesPath(ownLegs(P), { ...o, allSeeds: !!j?.seeds }));
+    return { path, ground: !!j.ground, stamp: !!j?.postage, contour: j?.contour ?? null, master: hair ? masterOf(P) : null, a: veil(P), line: tint ? shade(j.hex) : DROP_LINE, fill: tint ? j.hex : DROP_FILL };
   });
   const main = lines.filter(q => !q.ground), under = stroke?.ground ? stroke.lines(o) : lines.filter(q => q.ground);
   onMm(c, () => {
     c.lineJoin = 'round';
-    for (const { path, a, fill } of under) { c.globalAlpha = a; c.fillStyle = fill; c.fill(path); c.strokeStyle = shade(fill, 0.8); c.lineWidth = 1 / K; c.stroke(path); }
+    for (const { path, a, fill, stamp, contour } of under) {
+      c.globalAlpha = a; c.fillStyle = fill; c.fill(path);
+      if (contour) { const q = new Path2D(); contourPath(q, contour); c.save(); c.strokeStyle = fill; c.lineWidth = PIC.pitch ?? 4; c.lineJoin = 'round'; c.stroke(q); c.restore(); }   // POST's stamp: its contour, its arcs, a nib wide
+      if (stamp) continue; c.strokeStyle = shade(fill, 0.8); c.lineWidth = 1 / K; c.stroke(path);
+    }
     c.lineWidth = Math.max(1.5, 0.5 * K) / K;
     if (outline) for (const { path, a, line } of main) { c.globalAlpha = a; c.strokeStyle = line; c.stroke(path); }
     for (const { path, a, fill } of main) { c.globalAlpha = a; c.fillStyle = fill; c.fill(path); }
@@ -920,7 +1057,7 @@ function draw() {
   } else if (S.view === 'contour') drawContour(g);
   else if (DABS && PIC.drop && S.view === 'drag') drawMasters(g);
   else drawLegs(g, plan());
-  if (F1 && !PLAY) drawRace(g);
+  if (F1 && !PLAY) { drawRace(g); drawTrackEdit(g); }
   drawSel(g);
   drawMarks(g);
   if (SHOW_PTS) drawPoints(g);
@@ -951,24 +1088,203 @@ const trackNow = () => F1 && PIC?.track && !S.frames[S.pic] ? PIC.track : null;
 function trackPts() {
   const T = trackNow();
   if (!T) return null;
-  if (TRACK_PTS?.key !== pk()) { const W = raceOf(T); TRACK_PTS = { key: pk(), mid: ptsOf(T.way.map(pieceOf)), race: W ? ptsOf(W.way) : null }; }
+  if (TRACK_PTS?.key !== pk()) {
+    if (T.pts) { const L = trackLines(T), W = drawnRaceOf(T); TRACK_PTS = { key: pk(), mid: L?.mid ?? null, lanes: L?.lanes ?? [], sp: L?.sp ?? null, race: W?.pts ?? null }; }
+    else { const W = raceOf(T); TRACK_PTS = { key: pk(), mid: ptsOf(T.way.map(pieceOf)), race: W ? ptsOf(W.way) : null }; }
+  }
   return TRACK_PTS;
 }
 function drawAsphalt(g) {
   const T = trackNow(), P = trackPts();
-  if (!P) return;
-  g.save(); g.strokeStyle = ASPHALT; g.lineWidth = T.wide * K; g.lineCap = 'butt'; g.lineJoin = 'round'; linePath(g, P.mid); g.stroke(); g.restore();
+  if (!P?.mid) return;
+  g.save(); g.strokeStyle = ASPHALT; g.lineWidth = (T.wide ?? T.w) * K; g.lineCap = 'butt'; g.lineJoin = 'round'; linePath(g, P.mid); g.stroke(); g.restore();   // F1 · 1's `wide`, a drawn track's `w`
+}
+// THE STAGES' ways (→ or ⇄): every stage's race on its own, its start a dot and its number — no half circle between two stages
+let STAGE_PTS = null;
+function stagePts() {
+  if (!stagesNow()) return null;
+  const key = `${pk()}|${stageOf(S.stage)}`;
+  if (STAGE_PTS?.key !== key) STAGE_PTS = { key, ways: stagesOf(trackNow(), stageOf(S.stage))?.stages.map(s => s.pts) ?? [] };
+  return STAGE_PTS.ways;
 }
 function drawRace(g) {
-  const P = trackPts(), live = lastSt && LIVE.includes(lastSt.state) && RUN_KEY === 'race';
+  const P = trackPts(), live = lastSt && LIVE.includes(lastSt.state) && ['race', 'stages'].includes(RUN_KEY), ways = stagePts(), staged = live && RUN_KEY === 'stages' && ways?.length;
   if (!P?.race || !(live || S.view === 'drag' || S.view === 'picture')) return;
   g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
   if (live) { g.strokeStyle = '#EB7A25'; g.lineWidth = Math.max(2, 1.2 * K); }
   else if (S.view === 'drag') { g.strokeStyle = 'rgba(196,40,30,.8)'; g.lineWidth = 1.2; }
   else { g.strokeStyle = 'rgba(70,68,64,.32)'; g.lineWidth = Math.max(0.6, 0.9 * K); }
-  linePath(g, P.race); g.stroke();
-  if (live || S.view === 'drag') { const [x, y] = P.race[0]; g.fillStyle = g.strokeStyle; g.beginPath(); g.arc(sx(x), sy(y), 4, 0, 7); g.fill(); }
+  if (staged) for (const w of ways) { linePath(g, w); g.stroke(); }                     // RACE IN STAGES on: its stages' ways, no half circle between two
+  else if (P.lanes && !live && S.view === 'picture') for (const l of P.lanes) { linePath(g, l); g.stroke(); }   // a drawn track's grooves: its lanes, the turns between them none
+  else { linePath(g, P.race); g.stroke(); }
+  g.fillStyle = g.strokeStyle;
+  if ((live && !staged) || (!live && S.view === 'drag')) { const [x, y] = P.race[0]; g.beginPath(); g.arc(sx(x), sy(y), 4, 0, 7); g.fill(); }
+  if (ways?.length && (staged || (!live && S.view === 'drag'))) {                       // THE STAGES' starts (→ or ⇄), their numbers
+    g.font = '600 10px "SF Mono", ui-monospace, Menlo, monospace'; g.textAlign = 'left'; g.textBaseline = 'middle';
+    ways.forEach((w, i) => { const [x, y] = w[0]; g.beginPath(); g.arc(sx(x), sy(y), 3, 0, 7); g.fill(); g.fillText(String(i + 1), sx(x) + 5, sy(y) - 7); });
+  }
   g.restore();
+}
+
+// ---------- F1's track drawn on the page (2026-12-01, the night; f1plan.js) ----------
+// The owner: "the interface of the TOOLS panel, vertical on the left, as in ALU … I want to draw the track myself … the width I would set myself by a slider":
+// ALU's Tools. V the hand, and on a point of the track a drag moves it, a double click takes it away; P draws — a click adds a point at the track's end, a drag
+// a line of points (simplified to INK_EPS); ⌫ the last point away; ⌘Z, ⇧⌘Z; × clears it (⌘Z brings it back). The width, THE TRACK's slider; the canvas
+// its select. The middle line dashed, its points round, a corner tighter than half the width red. Not while a run is on
+const INK_EPS = 2.5, PT_PX = 9;   // mm: a drawn line's points kept so far apart from its course at most (est.); px: a point so near the pointer is grabbed
+const TRACK_UNDO = [], TRACK_REDO = [];
+let tGrab = null, ink = null;
+const trackOn = () => F1 && S.pic === TRACK_ID && !!PIC;
+const trackBusy = () => { if (!(lastSt && LIVE.includes(lastSt.state))) return false; warn('The track: a run is on — it stays as it is till the run ends or stops.'); return true; };
+// F1's cars on the track (the owner, 2026-12-02: "just drag and drop" from THE LIBRARY; "no need to scale, we have MARGINS · ZOOM in GEN-V"; "the car has its own
+// Layer, it is not tied to the racing track"): every car where it was dropped, its box's middle there, its dabs as GEN-F1 laid them; the track the layer under
+// (its drops and its race, run first, a pause to dry), the cars Layer 1 over it, their ½ Layer 2. A car's jar one line however many times it lies there — three
+// cars alike, their C1 one after another on one jar in the cup; the cars of two cards their lines apart. → the lines, ids k<n>-<its jar>
+function carLines(cars) {
+  const out = new Map(), order = [], r2 = v => Math.round(v * 100) / 100;
+  for (const q of cars) {
+    const C = LIB[q.id];
+    if (!C?.jars) continue;
+    if (!order.includes(q.id)) order.push(q.id);
+    const k = order.indexOf(q.id) + 1, [x0, y0, x1, y1] = C.box ?? [0, 0, C.w, C.h], dx = q.x - (x0 + x1) / 2, dy = q.y - (y0 + y1) / 2;
+    for (const j of C.jars) {
+      const id = `k${k}-${j.id}`;
+      if (!out.has(id)) { const { cells, ...rest } = j; out.set(id, { ...rest, id, ...(j.of ? { of: `k${k}-${j.of}` } : {}), car: q.id, legs: [] }); }
+      out.get(id).legs.push(...j.cells.flatMap(c => c.legs).map(([x, a, b, ang]) => ang ? [r2(x + dx), r2(a + dy), r2(b + dy), ang] : [r2(x + dx), r2(a + dy), r2(b + dy)]));
+    }
+  }
+  return [...out.values()].map(({ legs, ...j }) => ({ ...j, cells: cellsOf(legs) }));
+}
+const carsRev = cars => { let h = 2166136261; for (const c of JSON.stringify(cars.map(q => [q.id, Math.round(q.x * 10), Math.round(q.y * 10)]))) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0).toString(36); };
+const carBox = q => { const C = LIB[q.id]; if (!C) return null; const [x0, y0, x1, y1] = C.box ?? [0, 0, C.w, C.h], w = (x1 - x0) / 2, h = (y1 - y0) / 2; return [q.x - w, q.y - h, q.x + w, q.y + h]; };
+const carAt = p => { const C = S.track.cars ?? []; for (let i = C.length - 1; i >= 0; i--) { const b = carBox(C[i]); if (b && p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3]) return i; } return -1; };
+const clampCar = (id, p) => { const C = LIB[id], [x0, y0, x1, y1] = C?.box ?? [0, 0, 0, 0], w = (x1 - x0) / 2, h = (y1 - y0) / 2; return { x: Math.round(within(p[0], Math.min(w, PIC.w / 2), Math.max(PIC.w - w, PIC.w / 2)) * 10) / 10, y: Math.round(within(p[1], Math.min(h, PIC.h / 2), Math.max(PIC.h - h, PIC.h / 2)) * 10) / 10 }; };
+function trackPic(image) {
+  const c = trackCard(S.track); c.image = image ?? trackSvg(c);
+  const cars = carLines(S.track.cars ?? []);                                          // the cars, their own layer (the owner: "the car has its own Layer, it is not tied to the track")
+  if (cars.length) {
+    const L = cars.flatMap(j => j.cells.flatMap(q => q.legs)), xs = L.map(l => l[0]), ys = L.flatMap(l => [l[1], l[2]]), [b0, b1, b2, b3] = c.box;
+    c.box = [Math.max(0, Math.min(b0, Math.min(...xs) - 3)), Math.max(0, Math.min(b1, Math.min(...ys) - 3)), Math.min(c.w, Math.max(b2, Math.max(...xs) + 3)), Math.min(c.h, Math.max(b3, Math.max(...ys) + 3))];
+    c.jars = [{ ...c.jars[0], under: true }, ...cars]; c.rev = `${c.rev}.${carsRev(S.track.cars)}`; c.sub += `; ${S.track.cars.length} car${S.track.cars.length > 1 ? 's' : ''} on it, their own layer after the track`; }
+  for (const j of c.jars) j.name = j.name.replace(/^Colour (\d+)/, 'C$1');
+  return c;
+}
+// the track changed: its card made again; `full` at the end of a drag — the library's picture, the plans, the panel
+function trackApply(full) {
+  LIB[TRACK_ID] = trackPic(full ? undefined : LIB[TRACK_ID]?.image);
+  if (S.pic === TRACK_ID) { PIC = picNow(S.pic); SEQ = seqOf(PIC); }
+  TRACK_PTS = null;
+  if (!full) return kick();
+  if (IMG[TRACK_ID]) IMG[TRACK_ID].src = LIB[TRACK_ID].image;
+  libDraw(); settle(); trackShow();
+}
+const trackPush = was => { TRACK_UNDO.push(was); if (TRACK_UNDO.length > 200) TRACK_UNDO.shift(); TRACK_REDO.length = 0; };
+function trackSet(next) {
+  if (trackBusy()) return false;
+  trackPush(JSON.stringify(S.track)); S.track = next; trackApply(true);
+  return true;
+}
+function trackUndo(redo = false) {
+  const from = redo ? TRACK_REDO : TRACK_UNDO, to = redo ? TRACK_UNDO : TRACK_REDO;
+  if (!from.length || trackBusy()) return;
+  to.push(JSON.stringify(S.track)); S.track = JSON.parse(from.pop()); trackApply(true);
+}
+const clampPt = p => [Math.round(within(p[0], 0, PIC.w) * 10) / 10, Math.round(within(p[1], 0, PIC.h) * 10) / 10];
+function ptNear(e) { const p = toMm(e); let at = -1, best = PT_PX / K; S.track.pts.forEach((q, i) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d <= best) { best = d; at = i; } }); return at; }
+function trackDown(e) {
+  if (!trackOn()) return false;
+  if (tool === 'draw') { if (!trackBusy()) { ink = { pts: [clampPt(toMm(e))], moved: false, x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); } return true; }
+  if (tool !== 'hand') return false;
+  const i = ptNear(e);
+  if (i < 0) {                                                                          // a car under the hand: dragged across the canvas
+    const p = toMm(e), c = carAt(p);
+    if (c < 0) return false;
+    if (!trackBusy()) { const q = S.track.cars[c]; tGrab = { car: c, off: [q.x - p[0], q.y - p[1]], was: JSON.stringify(S.track), moved: false }; cv.setPointerCapture(e.pointerId); }
+    return true;
+  }
+  if (!trackBusy()) { tGrab = { i, was: JSON.stringify(S.track), moved: false }; cv.setPointerCapture(e.pointerId); }
+  return true;
+}
+function trackMove(e) {
+  if (tGrab?.car !== undefined) { const p = toMm(e), c = S.track.cars[tGrab.car]; S.track = { ...S.track, cars: S.track.cars.map((q, i) => i === tGrab.car ? { ...q, ...clampCar(c.id, [p[0] + tGrab.off[0], p[1] + tGrab.off[1]]) } : q) }; tGrab.moved = true; return trackApply(false); }
+  if (tGrab) { S.track = { ...S.track, pts: S.track.pts.map((q, i) => i === tGrab.i ? clampPt(toMm(e)) : q) }; tGrab.moved = true; return trackApply(false); }
+  if (!ink.moved && Math.hypot(e.clientX - ink.x, e.clientY - ink.y) < 4) return;
+  ink.moved = true; const p = clampPt(toMm(e)), l = ink.pts.at(-1);
+  if (Math.hypot(p[0] - l[0], p[1] - l[1]) >= 0.5) ink.pts.push(p);
+  kick();
+}
+function trackUp() {
+  if (tGrab) { const q = tGrab; tGrab = null; if (q.moved) { trackPush(q.was); trackApply(true); } return; }
+  const q = ink; ink = null;
+  trackSet({ ...S.track, pts: [...S.track.pts, ...(q.moved ? rdp(q.pts, INK_EPS) : q.pts.slice(0, 1))] });
+}
+function trackDel(e) {
+  if (!trackOn() || tool !== 'hand') return false;
+  const i = ptNear(e);
+  if (i < 0) { const c = carAt(toMm(e)); if (c < 0) return false; trackSet({ ...S.track, cars: S.track.cars.filter((_, k) => k !== c) }); return true; }   // a car double-clicked: off the track
+  trackSet({ ...S.track, pts: S.track.pts.filter((_, k) => k !== i) });
+  return true;
+}
+// a car dropped from THE LIBRARY onto the track's canvas, its middle where it falls (the owner: "just drag and drop"); not while a run is on
+const CAR_DT = 'application/x-rembrandt-car';
+if (F1) {
+  cv.addEventListener('dragover', e => { if (e.dataTransfer?.types?.includes(CAR_DT) && trackOn()) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+  cv.addEventListener('drop', e => {
+    const id = e.dataTransfer?.getData(CAR_DT);
+    if (!id || !CARS.has(id) || !LIB[id]) return;
+    e.preventDefault();
+    if (!trackOn()) return warn('A car goes on the track: open F1 · the track first, then drag it there.');
+    trackSet({ ...S.track, cars: [...(S.track.cars ?? []), { id, ...clampCar(id, toMm(e)) }] });
+  });
+  $('#lib').addEventListener('dragstart', e => { const b = e.target.closest?.('.fg-card[data-id]'); if (!b || !CARS.has(b.dataset.id)) return; e.dataTransfer.setData(CAR_DT, b.dataset.id); e.dataTransfer.effectAllowed = 'copy'; });
+}
+// on the screen, over every view but ▶ Play: the middle line dashed, a corner tighter than half the width red over it, the points, the line being drawn
+function drawTrackEdit(g) {
+  if (!trackOn()) return;
+  const P = trackPts(), pts = S.track.pts, half = S.track.w / 2;
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  if (pts.length > 2) { g.strokeStyle = 'rgba(36,34,31,.22)'; g.lineWidth = 1; g.setLineDash([2, 4]); linePath(g, pts); g.stroke(); }   // the points' polygon
+  if (P?.sp) {
+    g.strokeStyle = 'rgba(36,34,31,.6)'; g.lineWidth = 1.2; g.setLineDash([6, 4]); linePath(g, P.sp.P); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = '#D23C2C'; g.lineWidth = 3;
+    for (let i = 1; i < P.sp.P.length; i++) if (Math.abs(P.sp.R[i]) < half) { g.beginPath(); g.moveTo(sx(P.sp.P[i - 1][0]), sy(P.sp.P[i - 1][1])); g.lineTo(sx(P.sp.P[i][0]), sy(P.sp.P[i][1])); g.stroke(); }
+  }
+  g.setLineDash([]);
+  pts.forEach((q, i) => { g.beginPath(); g.arc(sx(q[0]), sy(q[1]), i === pts.length - 1 && tool === 'draw' ? 5 : 4, 0, 7); g.fillStyle = i === pts.length - 1 && tool === 'draw' ? '#EB7A25' : '#FFFFFF'; g.fill(); g.strokeStyle = '#24221F'; g.lineWidth = 1.3; g.stroke(); });
+  if (ink?.moved) { g.strokeStyle = '#EB7A25'; g.lineWidth = 2; linePath(g, [...(pts.length ? [pts.at(-1)] : []), ...ink.pts]); g.stroke(); }
+  if (tool === 'hand') for (const [i, q] of (S.track.cars ?? []).entries()) {                // the cars' boxes, a hair: V drags one, a double click takes it off
+    const b = carBox(q); if (!b) continue;
+    g.strokeStyle = tGrab?.car === i ? '#EB7A25' : 'rgba(36,34,31,.35)'; g.lineWidth = 1; g.setLineDash([3, 3]); g.strokeRect(sx(b[0]), sy(b[3]), (b[2] - b[0]) * K, (b[3] - b[1]) * K); g.setLineDash([]);
+  }
+  g.restore();
+}
+// THE TRACK, the panel's: its width, its canvas, its numbers under the (i)
+function trackShow() {
+  if (!F1 || !$('#trackWSl')) return;
+  const t = S.track, L = trackLines(t), sl = $('#trackWSl'), f = $('#trackFmt'), fm = formatV(t.format);
+  if (document.activeElement !== sl) sl.value = t.w;
+  $('#trackWNow').textContent = `${t.w} mm`;
+  if (f && !f.options.length) f.innerHTML = GENV_FORMATS.map(q => `<option value="${q.id}">${q.w / 10} × ${q.h / 10} cm</option>`).join('');
+  if (f) f.value = fm.id;
+  $('#trackSec')?.classList.toggle('tight', !!L?.tight);
+  document.querySelectorAll('[data-te]').forEach(b => { const on = +b.dataset.te === t.every; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  document.querySelectorAll('[data-stage]').forEach(b => { const on = +b.dataset.stage === stageOf(S.stage); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  const c = LIB[TRACK_ID], n = c?.jars[0].cells.length ?? 0, R = L ? drawnRaceOf(t) : null;
+  const nc = (t.cars ?? []).length;
+  $('#trackRead').innerHTML = L ? `The canvas ${fm.w / 10} × ${fm.h / 10} cm.${nc ? ` ${nc} car${nc > 1 ? 's' : ''} on it (dragged from THE LIBRARY; V moves one, a double click takes it off): their own layer, after the track and a pause to dry.` : ''} The middle line ${mmSay(L.sp.L)} through ${t.pts.length} points; ${L.lanes.length} lanes ${fmt(L.pitch, 1)} mm apart, edge to edge; ${n} drops along ${t.every === 1 ? 'every lane' : `1 lane of ${t.every} and both edges, the race's lanes between them`}, ${TRACK.drop} mm with ${TRACK.gap} mm empty after each, the next of them half a step on — a checkerboard, all down the picture (DRAG DABS); RACING MOVE ${mmSay(R?.mm)} (est.).${L.tight ? ` <b>${L.tight} corner${L.tight > 1 ? 's' : ''} tighter than half the width</b>, red on the picture: the inner lanes pinch there — move the points apart, or narrow the track.` : ''}`
+    : `The canvas ${fm.w / 10} × ${fm.h / 10} cm. No track yet: P, then a click a point of its middle line, or a drag a line.`;
+}
+if (F1 && $('#trackWSl')) {
+  const sl = $('#trackWSl');
+  sl.oninput = () => { $('#trackWNow').textContent = `${trackW(sl.value)} mm`; };
+  sl.onchange = () => { const w = trackW(sl.value); if (w !== S.track.w) trackSet({ ...S.track, w }); else trackShow(); };
+  document.querySelectorAll('[data-tw]').forEach(b => { b.onclick = () => { const w = trackW(S.track.w + +b.dataset.tw); if (w !== S.track.w) trackSet({ ...S.track, w }); }; });
+  document.querySelectorAll('[data-te]').forEach(b => { b.onclick = () => { const every = trackEvery(b.dataset.te); if (every !== S.track.every) trackSet({ ...S.track, every }); }; });
+  document.querySelectorAll('[data-stage]').forEach(b => { b.onclick = () => { const v = stageOf(b.dataset.stage); if (v === S.stage) return; S.stage = v; save(); trackShow(); kick(); }; });   // the run's, not the track's: a run on keeps its own
+  $('#trackFmt').onchange = e => { if (!trackSet({ ...S.track, format: formatV(e.target.value).id })) trackShow(); else { fitted = ''; layout(); } };
+  $('#btnTrackUndo')?.addEventListener('click', () => trackUndo());
+  $('#btnTrackRedo')?.addEventListener('click', () => trackUndo(true));
+  $('#btnTrackClear')?.addEventListener('click', () => { if (S.track.pts.length) trackSet({ ...S.track, pts: [] }); });
 }
 // MARKS on the screen: every strip the paper to tape there, its cells' grid, and on Drag every line's marks in its jar's colour, as wide as the brush
 // the outermost points, green crosses, while the pointer is on POINTS (his own green crosses, mickey-1.png)
@@ -1029,6 +1345,7 @@ function setFrame(F, said) {
   if (said) $('#hint').textContent = said;
 }
 cv.addEventListener('pointerdown', e => {
+  if (F1 && trackDown(e)) return;
   if (tool === 'wand' && PIC) return wandDown(e);
   if (tool === 'brush' && PIC) return brushDown(e);
   if (tool === 'ground' && PIC) return groundDown(e);
@@ -1036,6 +1353,7 @@ cv.addEventListener('pointerdown', e => {
   dragFrom = [e.clientX, e.clientY, OX, OY]; cv.setPointerCapture(e.pointerId); cv.classList.add('drag');
 });
 cv.addEventListener('pointermove', e => {
+  if (tGrab || ink) return trackMove(e);
   ringAt(e);
   if (lasso) return wandMove(e);
   if (stroke?.ground) return groundAt(e);
@@ -1051,6 +1369,7 @@ cv.addEventListener('pointermove', e => {
   if (dragFrom) { OX = dragFrom[2] + e.clientX - dragFrom[0]; OY = dragFrom[3] + e.clientY - dragFrom[1]; kick(); }
 });
 cv.addEventListener('pointerup', () => {
+  if (tGrab || ink) return trackUp();
   if (lasso) return wandUp();
   if (stroke?.ground) return groundUp();
   if (stroke) { const k = stroke; stroke = null; if (k.moved) cardSave(); else UNDO.pop(); return; }
@@ -1073,11 +1392,16 @@ addEventListener('keydown', e => {
 // rembrandt.py's POST /gogh/card (gogh_card_edit) writes it and its picture into app/gogh/; ⌘Z undoes a stroke. Not while a run is on, not on a frame's piece
 const BRUSH_R = 1.5;   // mm (est.)
 let tool = 'hand', stroke = null;
-const UNDO = [], gTools = $('#gTools');
-function setTool(t) { tool = DABS && gTools && (((t === 'brush' || t === 'ground') && !F1) || (t === 'wand' && !VIEW)) ? t : 'hand'; if (tool === 'wand') paintedLoad(); gTools?.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === tool)); cv.classList.toggle('brush', tool !== 'hand'); groundShow(); kick(); }
+const UNDO = [], gTools = $('#gTools') ?? $('#fTools');   // F1's: ALU's Tools column (2026-12-01, the night)
+function setTool(t) { tool = DABS && gTools && (((t === 'brush' || t === 'ground') && !F1 && !POST) || (t === 'wand' && !VIEW) || (t === 'draw' && F1)) ? t : 'hand'; if (tool === 'wand') paintedLoad(); gTools?.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === tool)); cv.classList.toggle('brush', tool !== 'hand'); groundShow(); kick(); }
 gTools?.addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (b) setTool(b.dataset.tool); });
 addEventListener('keydown', e => {
-  if (!gTools || e.target.closest?.('input, select, textarea') || !$('#drawAsk').hidden) return;
+  if (!gTools || e.target.closest?.('input, select, textarea') || !$('#drawAsk').hidden || ($('#raceAsk') && !$('#raceAsk').hidden)) return;
+  if (F1 && tool !== 'wand' && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return trackUndo(e.shiftKey); }   // the track's ⌘Z, ⇧⌘Z
+  if (F1 && !(e.metaKey || e.ctrlKey || e.altKey) && trackOn()) {
+    if (e.key.toLowerCase() === 'p') return setTool('draw');
+    if ((e.key === 'Backspace' || e.key === 'Delete') && S.track.pts.length) { e.preventDefault(); return void trackSet({ ...S.track, pts: S.track.pts.slice(0, -1) }); }
+  }
   if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { if (tool === 'wand') { e.preventDefault(); selUndo(); } else if (UNDO.length && UNDO.at(-1).pic === S.pic) { e.preventDefault(); brushUndo(); } return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'Escape' && tool === 'wand' && selNow()) selSet(null);               // Esc: the selection off first, then the hand
@@ -1219,7 +1543,7 @@ async function paintedLoad(fresh = false) {
     let text = null;
     try { const r = await fetch('/logs/runs.jsonl', { cache: 'no-store' }); if (r.ok) text = await r.text(); } catch { }
     const gems = GEMS[id] ?? [];                                                      // since the last 💎: a canvas finished, the next one bare
-    PAINTED = text == null ? { pic: id, none: true } : { pic: id, ...paintedOf(text, LIB[id], { since: gems.length ? gems.at(-1).at : null, tab: F1 ? ['f1', 'gogh'] : 'gogh' }) };
+    PAINTED = text == null ? { pic: id, none: true } : { pic: id, ...paintedOf(text, LIB[id], { since: gems.length ? gems.at(-1).at : null, tab: F1 ? ['f1', 'gogh'] : POST ? 'post' : 'gogh' }) };
     paintedAt = Date.now(); paintedBusy = null; kick();
     return PAINTED;
   })();
@@ -1318,7 +1642,7 @@ async function cardSave() {
     warnAt = Date.now(); $('#runState').textContent = `The brush: saved, ${q.dabs} dabs in ${q.jars.length} jars.`;   // a short line, held as a warning is
   } catch { warn('The brush: not saved — start rembrandt.py.'); }
 }
-cv.addEventListener('dblclick', () => { if (PIC) { fit(); kick(); } });
+cv.addEventListener('dblclick', e => { if (F1 && trackDel(e)) return; if (PIC) { fit(); kick(); } });
 new ResizeObserver(layout).observe(stage);
 
 // ▶ Play: the run as it will go, OPM-N's clock, slow at first, the first cells to be read, faster as it goes (the clock squared), three minutes; the idle runs walked but not drawn, so that the % and the time are the run's.
@@ -1387,7 +1711,7 @@ function showPanel() {
     : 'No frame: the whole picture. F, or Frame, lays one round a piece to try first, at its place from home: a click a 200 × 200 there, a drag any size.';
   for (const [id, k] of [['#fSpeed', 'speed'], ['#fEvery', 'dipEvery'], ['#fLap', 'dipLap'], ['#fOver', 'over'], ['#fPen', 'penSpeed'], ['#fTravel', 'travel']]) if ($(id) && document.activeElement !== $(id)) $(id).value = S[k];
   if ($('#bwRead')) { const O = penRun('outline'), A = penRun('all'); $('#bwRead').innerHTML = O.lines ? `DRAW BW: the outline alone ${mmSay(O.mm)}, ≈ ${hm(O.seconds)}; every border ${A.lines} lines, ${mmSay(A.mm)}, ≈ ${hm(A.seconds)} (est.).` : ''; }
-  $('#runList').innerHTML = P.map((q, i) => { const j = jarOf(q.pencil); return `${q.layer === 0 && !i ? `<li class="fg-sep">${j.ground ? 'Background · under the figure, first' : 'Under · the motion blur, first'}</li>` : ''}${q.layer === 1 && P[i - 1]?.layer === 0 ? `<li class="fg-sep">${jarOf(P[i - 1].pencil)?.ground ? 'The picture · over the dry background' : 'The picture · over the dry layer under'}</li>` : ''}${q.layer === 2 && P[i - 1].layer === 1 ? '<li class="fg-sep">Layer 2 · over the dry first layer</li>' : ''}${j.last && !jarOf(P[i - 1]?.pencil)?.last ? '<li class="fg-sep">Last · over the finished picture</li>' : ''}<li data-id="${esc(j.id)}" data-i="${i}" class="${only === j.id ? 'only' : ''}" title="${esc(j.name)}${j.was ? ` in place of ${esc(j.was.name)}` : ''}:${q.cells} cells, ${q.tracks} legs, ${mmSay(q.mm)} of brush${q.fill ? `; ${FILL_SAY[q.fill]}` : ''}. A click shows its legs"><span class="no">${i + 1}</span><i class="sw" style="background:${j.hex}"></i><span class="nm">${esc(j.ground ? j.name.replace(/ · background$/, '') : j.name)}${j.was ? ` <em>${esc(j.was.name)}</em>` : ''}${j.code ? ` <em>${esc(j.code)}</em>` : ''}</span><span class="tg">${q.fill && !(DABS && q.fill === 'dabs') ? `${FILL_WORD[q.fill]} · ` : ''}${mmSay(q.mm)}</span>${JARS_ON ? `<button class="swap" data-swap="${esc(j.jar ?? j.id)}" title="🔄 Replace: paint ${esc(j.was?.name ?? j.name)} with one of your jars, or name the new jar you mixed for it" aria-label="Replace ${esc(j.name)}">🔄</button>` : ''}</li>`; }).join('');
+  $('#runList').innerHTML = P.map((q, i) => { const j = jarOf(q.pencil); return `${q.layer === 0 && !i ? `<li class="fg-sep">${j.postage ? LAYER_SAY[0] : j.ground ? 'Background · under the figure, first' : F1 ? 'The track · first, its drops and its race' : 'Under · the motion blur, first'}</li>` : ''}${q.layer === 1 && P[i - 1]?.layer === 0 ? `<li class="fg-sep">${jarOf(P[i - 1].pencil)?.postage ? `${LAYER_SAY[1]}, on the dry stamp` : jarOf(P[i - 1].pencil)?.ground ? 'The picture · over the dry background' : F1 ? 'The cars · their own layer, after the track' : 'The picture · over the dry layer under'}</li>` : ''}${POST && q.layer === 1 && !i ? `<li class="fg-sep">${LAYER_SAY[1]}</li>` : ''}${q.layer === 2 && P[i - 1].layer === 1 ? `<li class="fg-sep">${POST ? `${LAYER_SAY[2]}, on the dry first` : 'Layer 2 · over the dry first layer'}</li>` : ''}${j.last && !jarOf(P[i - 1]?.pencil)?.last ? '<li class="fg-sep">Last · over the finished picture</li>' : ''}<li data-id="${esc(j.id)}" data-i="${i}" class="${only === j.id ? 'only' : ''}" title="${esc(j.name)}${j.was ? ` in place of ${esc(j.was.name)}` : ''}:${q.cells} cells, ${q.tracks} legs, ${mmSay(q.mm)} of brush${q.fill ? `; ${FILL_SAY[q.fill]}` : ''}. A click shows its legs"><span class="no">${i + 1}</span><i class="sw" style="background:${j.hex}"></i><span class="nm">${esc(j.ground ? j.name.replace(/ · (background|stamp)$/, '') : j.name)}${j.was ? ` <em>${esc(j.was.name)}</em>` : ''}${j.code ? ` <em>${esc(j.code)}</em>` : ''}</span><span class="tg">${q.fill && !(DABS && q.fill === 'dabs') ? `${FILL_WORD[q.fill]} · ` : ''}${mmSay(q.mm)}</span>${JARS_ON ? `<button class="swap" data-swap="${esc(j.jar ?? j.id)}" title="🔄 Replace: paint ${esc(j.was?.name ?? j.name)} with one of your jars, or name the new jar you mixed for it" aria-label="Replace ${esc(j.name)}">🔄</button>` : ''}</li>`; }).join('');
   $('#jarsHint').textContent = two || P.some(q => q.layer === 0) ? `${P.length} lines, ${DABS ? paintsOf(PIC) : PIC.jars.length} jars, light to dark` : `${P.length}, light to dark`;
   $('#stats').textContent = `${PIC.w / 10} × ${PIC.h / 10} cm${PIC.frame ? ` · frame ${frameSize()} mm` : ''}`;
   jarsRead();
@@ -1491,8 +1815,8 @@ function runPicture(st) {                                                       
   if (st && LIVE.includes(st.state) && S.runPic && S.pic !== S.runPic && LIB[S.runPic]) choose(S.runPic);
   // and its run's lines, the line it started from with them (PROGRESS, the LCD's jar), when the plan here gives the very blocks the board has
   if (st && LIVE.includes(st.state) && !RUN_INFO && S.runKey === 'drag' && S.pic === S.runPic && PIC) {
-    const R = paintRun(S.runFrom ?? 0), C = Number.isInteger(S.runCut) ? cutOf(R, S.runCut) : null, B = C ? C.blocks : R.blocks;   // a run from the break: its own cut of the plan
-    if (B.length === st.blocks) { RUN = B; RUN_KEY = 'drag'; RUN_INFO = { seconds: C ? C.seconds : R.seconds, rows: R.rows, passes: R.passes.map(q => q.pencil), from: S.runFrom ?? 0, ...(C ? { cut: C, full: R.blocks } : {}) }; }
+    const to = Number.isInteger(S.runTo) ? S.runTo : undefined, R = paintRun(S.runFrom ?? 0, to), C = Number.isInteger(S.runCut) ? cutOf(R, S.runCut) : null, B = C ? C.blocks : R.blocks;   // a run from the break: its own cut of the plan; POST's RUN 1 its layer
+    if (B.length === st.blocks) { RUN = B; RUN_KEY = 'drag'; RUN_INFO = { seconds: C ? C.seconds : R.seconds, rows: R.rows, passes: R.passes.map(q => q.pencil), from: S.runFrom ?? 0, ...(to !== undefined ? { to } : {}), ...(C ? { cut: C, full: R.blocks } : {}) }; }
   }
   // REPAINT's: its selection as it was sent (SEL_KEY's `run`), the plan made again on it
   if (st && LIVE.includes(st.state) && !RUN_INFO && S.runKey === 'repaint' && S.pic === S.runPic && PIC) {
@@ -1509,7 +1833,9 @@ for (const [id, k, lo, hi] of [['#fSpeed', 'speed', 5, 120], ['#fEvery', 'dipEve
 // carriage's travel the page's own (S), from the next DRAG; the dip's shoulder (swing, °/s) and its time in the paint (dwell, s) INK-Y's own, ink.json by
 // /ink as INK-Y writes it, so every tab dips alike — not while a run is on (rembrandt.py's own dips read it). The elbow turns at the firmware's own, ≈ 53°/s
 // the elbow's in a dip (2026-11-22: "220 is the ceiling … test 70, then step by step"): none at first, the firmware's own down and ELBOW_UP_SPEED, 28, up — shown 28
-const BRUSH_SL = { speed: [5, 120, 1, 'mm/s'], travel: [20, 180, 5, 'mm/s'], swing: [SWING_MIN, SWING_MAX, 5, '°/s'], elbow: [ELBOW_V_MIN, ELBOW_V_MAX, 5, '°/s'], dwell: [0, 3, 0.1, 's'], ...(F1 ? { race: [RACE.min, RACE.max, 5, 'mm/s'] } : {}) };   // F1's race: RACING MOVE's speed
+// speed and travel up to 250 mm/s, the firmware's own ceiling since 2026-10-02 (the owner, 2026-12-01, the night, on F1: "can it not go faster? at least by
+// 30 % … at least 180 mm/s … well, 250 mm/s is better already"; 120 and 180 the page's till then)
+const BRUSH_SL = { speed: [5, 250, 1, 'mm/s'], travel: [20, 250, 5, 'mm/s'], swing: [SWING_MIN, SWING_MAX, 5, '°/s'], elbow: [ELBOW_V_MIN, ELBOW_V_MAX, 5, '°/s'], dwell: [0, 3, 0.1, 's'], ...(F1 ? { race: [RACE.min, RACE.max, 5, 'mm/s'] } : {}) };   // F1's race: RACING MOVE's speed
 const INK_KEYS = ['swing', 'elbow', 'dwell'];
 const brushNow = k => k === 'elbow' ? cup().elbow ?? ELBOW_V_NONE : INK_KEYS.includes(k) ? cup()[k] : S[k];
 function showBrush() {
@@ -1593,9 +1919,9 @@ function lcd(st) {
   paused = ['paused', 'pausing'].includes(st?.state);
   const keyEl = $('#btnPause');
   keyEl.querySelector('span').textContent = paused ? 'Cont.' : 'Pause'; keyEl.classList.toggle('call', paused); keyEl.disabled = !live;
-  for (const id of ['#btnTestBrush', '#btnTestJar', '#btnRace']) if ($(id)) $(id).disabled = !!live;   // at a stop alone, as TEST
-  $('#btnHome').disabled = !!live; $('#btnBack').disabled = !live || RUN_KEY === 'bw' || RUN_KEY === 'race';   // DRAW BW and RACING MOVE have no cells to go back to
-  $('#btnDrag').classList.toggle('on', !!live && RUN_KEY === 'drag'); $('#btnRepaint')?.classList.toggle('on', !!live && RUN_KEY === 'repaint'); $('#btnRace')?.classList.toggle('on', !!live && RUN_KEY === 'race'); $('#btnTest').classList.toggle('on', !!live && RUN_KEY === 'test'); $('#btnPoints')?.classList.toggle('on', !!live && RUN_KEY === 'points'); $('#btnBw')?.classList.toggle('on', !!live && RUN_KEY === 'bw');
+  for (const id of ['#btnTestBrush', '#btnTestJar', '#btnRace', '#btnStages']) if ($(id)) $(id).disabled = !!live;   // at a stop alone, as TEST
+  $('#btnHome').disabled = !!live; $('#btnBack').disabled = !live || ['bw', 'race', 'stages'].includes(RUN_KEY);   // DRAW BW and RACING MOVE (its stages too) have no cells to go back to
+  $('#btnDrag').classList.toggle('on', !!live && RUN_KEY === 'drag'); $('#btnRepaint')?.classList.toggle('on', !!live && RUN_KEY === 'repaint'); $('#btnRace')?.classList.toggle('on', !!live && RUN_KEY === 'race'); $('#btnStages')?.classList.toggle('on', !!live && RUN_KEY === 'stages'); $('#btnTest').classList.toggle('on', !!live && RUN_KEY === 'test'); $('#btnPoints')?.classList.toggle('on', !!live && RUN_KEY === 'points'); $('#btnBw')?.classList.toggle('on', !!live && RUN_KEY === 'bw');
   showElbow();
   const ids = Q ? Q.ids : (live && RUN_INFO?.passes) || P_.passes.map(q => q.pencil), pid = Q ? Q.ids[Q.n] : row?.pencil ?? (!live ? ids[0] : null), j = pid && jarOf(pid), nx = j && jarOf(ids[ids.indexOf(pid) + 1]);
   const cellNow = row?.cells?.[0]?.[0];
@@ -1605,7 +1931,7 @@ function lcd(st) {
   if (live) { NOW = RUN_KEY === 'bw' ? { line: st.row ? contour(RUN_INFO?.bw).lines[st.row - 1] : null } : row?.mark ? {} : { cell: (RUN_KEY === 'repaint' ? RUN_INFO?.plan?.[0] : list[at])?.byCell[(cellNow ?? 1) - 1] }; kick(); }   // REPAINT's cells its own else if (NOW?.cell) { NOW = null; if (!Q) markRun(-1); kick(); }
   const now = Q ? `${Q.q.mark ? `${Q.q.mark[0].toUpperCase()}${Q.q.mark.slice(1)}` : `Cell ${Q.q.num}${Q.q.idle ? ', idle' : ''}`} · ${mmSay(pct / 100 * Q.metres)} of ${mmSay(Q.metres)} · est.` : waiting ? `❚❚ ${st.message}` : live && b?.home ? (RUN_KEY === 'home' ? 'HOME · the brush up, the carriage to home' : 'done · the carriage goes home, the brush off') : live && b?.wipe ? `${row?.label ?? ''} · the brush up to be wiped` : live && row && b?.dip ? `${row.label} · the dip in the cup` : live && row ? row.label + (RUN_KEY === 'bw' ? (st.brush_on ? ' · the pen on' : ' · the pen up') : st.brush_on ? ' · brush on' : ' · brush off') : PIC ? `${PIC.title} · ${mmSay(P_.mm)}` : '';
   $('#lcd').innerHTML = `
-    <div class="lcd-top"><span>${state === 'live' || Q ? '▶ ' : state === 'paused' ? '❚❚ ' : ''}${state}${live && RUN_KEY ? ` · ${{ test: 'TEST', points: 'POINTS', home: 'HOME', drag: 'DRAG', bw: 'DRAW BW', repaint: 'REPAINT', race: 'RACING MOVE' }[RUN_KEY]}${st.trim ? ` ${sgn(st.trim)}` : ''}` : ''}</span><span>${Q ? `${mmSay(pct / 100 * Q.metres)}` : live && st.blocks ? `step ${st.block + 1 + off}/${st.blocks + off}` : `${mmSay(P_.mm)}`}</span></div>
+    <div class="lcd-top"><span>${state === 'live' || Q ? '▶ ' : state === 'paused' ? '❚❚ ' : ''}${state}${live && RUN_KEY ? ` · ${{ test: 'TEST', points: 'POINTS', home: 'HOME', drag: 'DRAG', bw: 'DRAW BW', repaint: 'REPAINT', race: 'RACING MOVE', stages: 'RACE IN STAGES' }[RUN_KEY]}${st.trim ? ` ${sgn(st.trim)}` : ''}` : ''}</span><span>${Q ? `${mmSay(pct / 100 * Q.metres)}` : live && st.blocks ? `step ${st.block + 1 + off}/${st.blocks + off}` : `${mmSay(P_.mm)}`}</span></div>
     <div class="lcd-mid">
       <div class="lcd-big">${segments(String(Math.min(100, Math.floor(pct))).padStart(2, ' '), 46)}<span class="u">%</span></div>
       <div class="lcd-times"><span class="k">left</span>${lcdTime(left)}<span class="k">total</span>${lcdTime(total)}</div>
@@ -1809,8 +2135,8 @@ async function openHash(h, st) {
 const HIDE_KEY = 'rembrandt.gogh.hidden.v01';
 const hiddenNow = () => { try { const v = JSON.parse(localStorage.getItem(HIDE_KEY) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 function libDraw() {
-  const hid = DABS && !VIEW && !F1 ? new Set(hiddenNow()) : new Set(), shown = LIBRARY.filter(id => LIB[id] && (!hid.has(id) || id === S.pic || id === S.runPic));
-  $('#lib').innerHTML = shown.map(id => `<div class="fg-item">${DABS && !VIEW && !F1 ? `<button class="fg-hide" data-hide="${id}" title="Hide it: to LIB-V, where a click brings it back" aria-label="Hide">×</button>` : ''}<button class="fg-card" data-id="${id}"><img src="${LIB[id].image}" alt=""><b>${esc(LIB[id].title)}</b>${DABS ? `<span class="gems" data-gems="${id}">${gemsOf(id)}</span>` : ''}<span class="sz">${LIB[id].w / 10} × ${LIB[id].h / 10} cm</span></button><button class="info" data-read="${id}" aria-label="About ${esc(LIB[id].title)}">i</button></div>`).join('');
+  const hid = DABS && !VIEW && !F1 && !POST ? new Set(hiddenNow()) : new Set(), shown = LIBRARY.filter(id => LIB[id] && (!hid.has(id) || id === S.pic || id === S.runPic));
+  $('#lib').innerHTML = shown.map(id => `<div class="fg-item">${DABS && !VIEW && !F1 && !POST ? `<button class="fg-hide" data-hide="${id}" title="Hide it: to LIB-V, where a click brings it back" aria-label="Hide">×</button>` : ''}<button class="fg-card" data-id="${id}"${F1 && CARS.has(id) ? ' draggable="true" title="Drag it onto the track"' : ''}><img src="${LIB[id].image}" alt=""${F1 && CARS.has(id) ? ' draggable="false"' : ''}><b>${esc(LIB[id].title)}</b>${DABS ? `<span class="gems" data-gems="${id}">${gemsOf(id)}</span>` : ''}<span class="sz">${F1 && CARS.has(id) && LIB[id].box ? `a car ${Math.round(LIB[id].box[2] - LIB[id].box[0]) / 10} × ${Math.round(LIB[id].box[3] - LIB[id].box[1]) / 10} cm` : `${LIB[id].w / 10} × ${LIB[id].h / 10} cm`}</span></button><button class="info" data-read="${id}" aria-label="About ${esc(LIB[id].title)}">i</button></div>`).join('');
   $('#lib').querySelectorAll('.fg-card').forEach(b => b.classList.toggle('on', b.dataset.id === S.pic));
 }
 if (DABS && !VIEW) addEventListener('storage', e => { if (e.key === HIDE_KEY && LIBRARY.length && LIB[LIBRARY[0]]) libDraw(); });
@@ -1819,21 +2145,27 @@ lampSwitch($('#lamp'));
 (async () => {
   // the pictures on this Mac alone (others' works, out of git: README), first: formg/local.json { "ids": [...] }, gitignored
   try { const r = await fetch(`${TAB}/local.json`, { cache: 'no-store' }); if (r.ok) LIBRARY.unshift(...((await r.json()).ids ?? []).filter(id => !LIBRARY.includes(id))); } catch { }
+  // F1's cars, GEN-F1's 🐾 (LIB-F1, app/f1/cars/, this Mac's): after the track, newest first
+  if (F1) try { const r = await fetch('f1/cars/local.json', { cache: 'no-store' }); if (r.ok) for (const id of (await r.json()).ids ?? []) if (typeof id === 'string' && !LIBRARY.includes(id)) { CARS.add(id); LIBRARY.push(id); } } catch { }
   // LIB-V: a picture GEN-V's APPROVE 🐾 just put in, shown at once — the page made again on it (it sends nothing, so nothing is cut off)
   if (LIBV && typeof BroadcastChannel === 'function') new BroadcastChannel('rembrandt.genv').onmessage = e => { const id = e.data?.approved; if (typeof id === 'string') { S.pic = id; save(); location.reload(); } };
   // GOGH's library empty — its pictures come from GEN-V, the cards of this Mac in gogh/local.json: the page says so and waits
   if (!LIBRARY.length) {
-    $('#lib').innerHTML = `<p class="read">No picture yet. A picture in: GEN-V, 🐾 APPROVE.</p>`;
-    $('#hint').textContent = `${NAME} — the library is empty: GEN-V makes its pictures.`;
+    $('#lib').innerHTML = `<p class="read">No picture yet. A picture in: ${POST ? 'GEN-POST' : 'GEN-V'}, 🐾 APPROVE.</p>`;
+    $('#hint').textContent = `${NAME} — the library is empty: ${POST ? 'GEN-POST' : 'GEN-V'} makes its pictures.`;
     return;                                                                           // no picture, no plan: PROGRESS waits for one
   }
   for (const id of LIBRARY) {
-    const pic = await (await fetch(`${TAB}/${id}.json`, { cache: 'no-store' })).json();
+    if (F1 && id === TRACK_ID) continue;                                                // drawn here, no file: after the cars, which lie on it
+    let pic;
+    try { pic = await (await fetch(CARS.has(id) ? `f1/cars/${id}.json` : `${TAB}/${id}.json`, { cache: 'no-store' })).json(); } catch { if (CARS.has(id)) { CARS.delete(id); continue; } throw new Error(`${id}: no card`); }
     // GEN-F's colours short on the page, C5 for Colour 5 (the owner, 2026-11-17, THE JARS' rows with their 🔄: "let us replace Colour N by CN, or it does not fit")
     for (const j of pic.jars ?? []) j.name = j.name.replace(/^Colour (\d+)/, 'C$1');
     LIB[id] = pic;
     const im = new Image(); im.onload = kick; im.src = pic.image; IMG[id] = im;
   }
+  if (F1 && LIBRARY.includes(TRACK_ID)) { LIB[TRACK_ID] = trackPic(); const im = new Image(); im.onload = kick; im.src = LIB[TRACK_ID].image; IMG[TRACK_ID] = im; }
+  for (let i = LIBRARY.length - 1; i >= 0; i--) if (!LIB[LIBRARY[i]]) LIBRARY.splice(i, 1);   // a car's card gone from LIB-F1
   // every card its canvas (the owner, 2026-11-10: "better to sign them: I thought our red Porsche was 60 × 80, and it is 70 × 100"; a picture is planned for its own size, never scaled)
   if (DABS) await gemsLoad();
   libDraw();
@@ -1841,6 +2173,10 @@ lampSwitch($('#lamp'));
   // the 70 × 100 (left −60, bottom −68), carried to its v.2 once — the same outline to the mm, the same pen outline and PRESS_OK
   const GONE = { 'porsche-red': 'porsche-red-k', 'porsche-race': 'porsche-race-k' };
   if (!LIB[S.pic]) S.pic = LIB[GONE[S.pic]] ? GONE[S.pic] : LIBRARY[0];
+  // F1: its card's preset on the sliders once (2026-12-01, the evening: F1 had opened straight on F1 · 1 with GOGH's RUN +4, its blue dashes 20 mm; the owner,
+  // asked whether F1 should put the card's own: "yes, but by default RUN 16 is better" — F1 · 1's preset since); then his sliders, a card chosen its own, as on
+  // GOGH. Not while a run is on
+  if (F1 && S.f1preset !== 1) { let st0 = null; try { st0 = await (await fetch('/run', { cache: 'no-store' })).json(); } catch { } if (!(st0 && LIVE.includes(st0.state))) { presetOf(S.pic); S.f1preset = 1; save(); } }
   if (!CANON_RUN && !S.v2place) { if (S.place['porsche-red']) S.place['porsche-red-k'] = { ...S.place['porsche-red'] }; S.v2place = 1; save(); }
   // the classic's v.3 (2026-11-11), v.2's form and outline to the mm: v.2's place on the canvas once, the owner's canon for the 70 × 100
   if (!CANON_RUN && !S.v3place) { const was = S.place['porsche-red-k'] ?? S.place['porsche-red']; if (was && !S.place['porsche-red-v3']) S.place['porsche-red-v3'] = { ...was }; S.v3place = 1; save(); }
@@ -1850,5 +2186,6 @@ lampSwitch($('#lamp'));
   PIC = picNow(S.pic); SEQ = seqOf(PIC);
   await loadInk();
   layout(); settle(); watch();
+  if (F1) trackShow();
   setInterval(watch, 500);
 })();

@@ -9,6 +9,7 @@
 # Run on GOGH 2026-12-01 (F1/IMG_3852.jpg, the owner's report Screenshot 2026-12-01 at 5.24.27 PM.png): "the longest grooves when the nib went from
 # the top down"; up the picture a dot, across (along Y) a comma. So every track after this one has its dashes all down the picture (DOWN, his answer
 # the same day: "all the dashes from the top down"); this card stays as it ran, the car's way.
+# Its preset RUN 16, run +2 (the owner, 2026-12-01, the evening: "by default RUN 16 is better"; RUN 12, run 0, till then).
 # The card's `track` (app/src/f1plan.js): the ribbon's middle line as the car drives, straights and arcs, and its width — F1's RACING MOVE runs on it.
 #   python3 f1_stroke.py            → app/f1/f1-stroke-40.json and F1/generator/f1-stroke-40.svg (its jpg made from it)
 import json, math, os
@@ -69,7 +70,7 @@ xs = [v[0] for w in ways for v in w]; ys = [v[1] for w in ways for v in w]
 pic = {'id': ID, 'title': 'F1 · 1 · the stroke · 40 × 40 · 4 mm',
        'sub': f"40 × 40, the 4 mm nib: the track's dashes, {DASH} mm with a gap of {GAP}, along both edges of a ribbon {WIDE} mm wide, ∩ then ∪ as IMG_3851, its turns {RI} and {RI + WIDE} mm round, every dash the way the car drives — the left edge, then the right; first a fan of seven lone dashes 0 … 90° from down the picture on the left; {len(ways)} dashes, every one a dip of its own (est.)",
        'w': SIDE, 'h': SIDE, 'pitch': 4, 'columns': SIDE // 4, 'kind': 'dabs',
-       'dab': {'aim': 12, 'min': 6, 'max': 15, 'brush': 4, 'seed': 7.5, 'seedJ3': 2}, 'nib': True, 'preset': {'run': 0},
+       'dab': {'aim': 12, 'min': 6, 'max': 15, 'brush': 4, 'seed': 7.5, 'seedJ3': 2}, 'nib': True, 'preset': {'run': 2},
        'box': [math.floor(min(xs) - 3), math.floor(min(ys) - 3), math.ceil(max(xs) + 3), math.ceil(max(ys) + 3)],
        'image': f'f1/{ID}.jpg', 'look': {'gap': 0.2, 'wide': 4.3},
        'track': {'wide': WIDE, 'way': [['L', S1, LO, S1, TOP], ['A', (S1 + S2) / 2, TOP, RC, 180, 0], ['L', S2, TOP, S2, BOT],

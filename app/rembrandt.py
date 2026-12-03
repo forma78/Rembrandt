@@ -2406,6 +2406,17 @@ def library_save(folder, svg, png, now=None):
 # Mac's, out of git until Claude puts it in GOGH_LIB) — GOGH's and LIB-V's library. Nothing on the machine: a run on is not touched.
 GOGH_SKETCHES = os.path.normpath(os.path.join(HERE, "..", "GOGH"))
 GOGH_CARDS = os.path.join(HERE, "gogh")
+# GEN-F1's cars (the owner, 2026-12-02: "GEN-F1 and the cars … they go into LIB-F1"; asked whether rembrandt.py may get them in: "yes, add it"): the sketches
+# into F1/cars/, the cards into app/f1/cars/ — a team's livery, others' photos: on this Mac alone (.gitignore); nothing on the machine
+F1_SKETCHES = os.path.normpath(os.path.join(HERE, "..", "F1", "cars"))
+F1_CARDS = os.path.join(HERE, "f1", "cars")
+GOGH_NOTE = "GOGH's pictures on this Mac alone: approved on GEN-V (🐾), and others' works or a brand — out of git till Claude puts one in GOGH_LIB"
+F1_NOTE = "F1's cars on this Mac alone: approved on GEN-F1 (🐾) — a team's livery, others' photos: out of git"
+# GEN-POST's pictures (the owner, 2026-12-02, the night: "we have no LIB-POST at all yet"; of APPROVE's file: "it is not clear where it was written"): the sketches
+# into POST/cars/, the cards into app/post/ — POST's and LIB-POST's library; a stock photo in them: on this Mac alone (.gitignore); nothing on the machine
+POST_SKETCHES = os.path.normpath(os.path.join(HERE, "..", "POST", "cars"))
+POST_CARDS = os.path.join(HERE, "post")
+POST_NOTE = "POST's pictures on this Mac alone: approved on GEN-POST (🐾) — others' photos in them: out of git"
 GENV_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
 JPG_DATA = "data:image/jpeg;base64,"
 
@@ -2418,12 +2429,13 @@ def _write(path, data):
     os.replace(tmp, path)
 
 
-def genv_approve(body, sketches=GOGH_SKETCHES, cards=GOGH_CARDS):
+def genv_approve(body, sketches=GOGH_SKETCHES, cards=GOGH_CARDS, tool="GEN-V", img="gogh", note=GOGH_NOTE):
     """{sketch, name, card, jpg} → {ok, id, sketch, title}; ValueError when it is not a GEN-V sketch and its card.
-    The id the card's own, made free with -2, -3 … where one is taken; the sketch's name the same with (2), (3)."""
+    The id the card's own, made free with -2, -3 … where one is taken; the sketch's name the same with (2), (3).
+    GEN-F1's the same (2026-12-02): its tool, its cards' folder, their images' path, its list's note."""
     sk, name, card, jpg = body.get("sketch"), body.get("name"), body.get("card"), body.get("jpg")
-    if not isinstance(sk, dict) or sk.get("tool") != "GEN-V" or not isinstance(sk.get("pic"), dict):
-        raise ValueError("not a GEN-V sketch")
+    if not isinstance(sk, dict) or sk.get("tool") != tool or not isinstance(sk.get("pic"), dict):
+        raise ValueError(f"not a {tool} sketch")
     if not isinstance(card, dict) or card.get("kind") != "dabs" or not isinstance(card.get("jars"), list) or not card["jars"]:
         raise ValueError("no card in dabs")
     if not isinstance(name, str) or not name.endswith(".json") or name != os.path.basename(name) or name.startswith(".") or "\\" in name or len(name) > 200:
@@ -2452,12 +2464,11 @@ def genv_approve(body, sketches=GOGH_SKETCHES, cards=GOGH_CARDS):
     while os.path.exists(os.path.join(sketches, file)):
         n += 1
         file = f"{stem} ({n}).json"
-    card = {**card, "id": pid, "image": f"gogh/{pid}.jpg", **({"approved": sk["approved"]} if isinstance(sk.get("approved"), str) else {})}
+    card = {**card, "id": pid, "image": f"{img}/{pid}.jpg", **({"approved": sk["approved"]} if isinstance(sk.get("approved"), str) else {})}
     _write(os.path.join(sketches, file), json.dumps(sk, ensure_ascii=False, indent=1).encode("utf-8"))
     _write(os.path.join(cards, pid + ".jpg"), image)
     _write(os.path.join(cards, pid + ".json"), json.dumps(card, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
-    local = {"note": "GOGH's pictures on this Mac alone: approved on GEN-V (🐾), and others' works or a brand — out of git till Claude puts one in GOGH_LIB",
-             "ids": [pid] + [i for i in ids if i != pid]}
+    local = {"note": note, "ids": [pid] + [i for i in ids if i != pid]}
     _write(lp, json.dumps(local, ensure_ascii=False, indent=1).encode("utf-8"))   # the list last: it is what puts the card in the library
     return {"ok": True, "id": pid, "sketch": file, "title": card.get("title", pid)}
 
@@ -2869,6 +2880,12 @@ class Handler(SimpleHTTPRequestHandler):
             return self.reply(200, json.dumps(PARK.read() or {}), "application/json")
         if u.path == "/gogh/library":
             return self.reply(200, json.dumps(gogh_library()), "application/json")
+        if u.path == "/f1/library":
+            # LIB-F1's cars, this Mac's (GEN-F1's 🐾), newest first (2026-12-02)
+            return self.reply(200, json.dumps({"local": _local_ids(F1_CARDS)}), "application/json")
+        if u.path == "/post/library":
+            # LIB-POST's pictures, this Mac's (GEN-POST's 🐾), newest first (2026-12-02)
+            return self.reply(200, json.dumps({"local": _local_ids(POST_CARDS)}), "application/json")
         if u.path == "/library":
             return self.reply(200, json.dumps(library_list(LIBRARY_DIR)), "application/json")
         if u.path.startswith("/library/"):
@@ -2928,6 +2945,22 @@ class Handler(SimpleHTTPRequestHandler):
                 out = gogh_card_edit(json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0) or 0))), live=RUNNER.state in LIVE)
             except (ValueError, TypeError, AttributeError, OSError, KeyError) as e:
                 return self.reply(409 if "run is on" in str(e) else 400, json.dumps({"ok": False, "message": str(e) or "not the card's jars"}), "application/json")
+            return self.reply(200, json.dumps(out), "application/json")
+        if path == "/genf1/approve":
+            # GEN-F1's APPROVE 🐾 (2026-12-02): the sketch into F1/cars/, its card into LIB-F1's app/f1/cars/ (genv_approve); nothing on the machine
+            try:
+                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0) or 0)))
+                out = genv_approve(body, F1_SKETCHES, F1_CARDS, tool="GEN-F1", img="f1/cars", note=F1_NOTE)
+            except (ValueError, TypeError, AttributeError, OSError) as e:
+                return self.reply(400, json.dumps({"ok": False, "message": str(e) or "not a GEN-F1 sketch"}), "application/json")
+            return self.reply(200, json.dumps(out), "application/json")
+        if path == "/genpost/approve":
+            # GEN-POST's APPROVE 🐾 (2026-12-02): the sketch into POST/cars/, its card into POST's and LIB-POST's app/post/ (genv_approve); nothing on the machine
+            try:
+                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0) or 0)))
+                out = genv_approve(body, POST_SKETCHES, POST_CARDS, tool="GEN-POST", img="post", note=POST_NOTE)
+            except (ValueError, TypeError, AttributeError, OSError) as e:
+                return self.reply(400, json.dumps({"ok": False, "message": str(e) or "not a GEN-POST sketch"}), "application/json")
             return self.reply(200, json.dumps(out), "application/json")
         if path == "/genv/approve":
             # GEN-V's APPROVE 🐾: the sketch into GOGH/, its card into GOGH's library (genv_approve); nothing on the machine
@@ -3042,6 +3075,12 @@ class Handler(SimpleHTTPRequestHandler):
             pic, _, n = path[len("/gogh/diamond/"):].rpartition("/")
             ok = n.isdigit() and gogh_diamond_delete(pic, int(n))
             return self.reply(200 if ok else 404, "taken away" if ok else "no such 💎")
+        if path.startswith("/f1/pic/"):                                         # LIB-F1's × (2026-12-02): a car into app/f1/cars/.deleted/
+            ok = gogh_delete("pic", path[len("/f1/pic/"):], cards=F1_CARDS)
+            return self.reply(200 if ok else 404, "moved to app/f1/cars/.deleted" if ok else "no such car of this Mac's")
+        if path.startswith("/post/pic/"):                                       # LIB-POST's × (2026-12-02): a picture into app/post/.deleted/
+            ok = gogh_delete("pic", path[len("/post/pic/"):], cards=POST_CARDS)
+            return self.reply(200 if ok else 404, "moved to app/post/.deleted" if ok else "no such picture of this Mac's")
         if path.startswith("/gogh/jars/") or path.startswith("/gogh/pic/"):     # LIB-V's ×
             kind = "jars" if path.startswith("/gogh/jars/") else "pic"
             ok = gogh_delete(kind, path[len(f"/gogh/{kind}/"):])

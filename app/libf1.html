@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rembrandt · LIB-F1</title>
+<link rel="stylesheet" href="style.css">
+<script>try { if (localStorage.getItem('rembrandt.lamp.v01') === 'night') document.documentElement.classList.add('night'); } catch (e) { }   // the night theme before the page draws (src/lamp.js)</script>
+<style>
+  .card .badge{position:absolute;left:8px;top:8px;padding:1px 6px;border-radius:4px;background:var(--panel);color:var(--mute);font:600 9px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+  .card{position:relative}
+  #hidden .card{opacity:.6}   /* hidden on GOGH (2026-11-23): a click brings it back */
+  #hidden .card:hover{opacity:1}
+  /* 💎, a canvas finished each (2026-11-22): a row of its own, +💎 at its end */
+  .card .gems{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:6px;font-size:14px;line-height:18px}
+  .card .gems b{font-weight:normal;cursor:pointer}
+  .card .gem-add{margin-left:4px;padding:0 6px;border:1px solid var(--line);border-radius:9px;background:none;color:var(--mute);font:500 10px/16px var(--mono);cursor:pointer}
+  .card .gem-add:hover{color:var(--ink);border-color:var(--ink)}
+</style>
+</head>
+<body>
+<!-- Rembrandt · LIB-F1 (the owner, 2026-12-02: "the pictures for GEN-V are big and all go into LIB-V. We will have LIB-F1"): F1's cars, GEN-F1's 🐾 APPROVE
+     first, newest first — this Mac's alone (a team's livery, others' photos: out of git). A click opens F1, where a car is dragged from THE LIBRARY onto the
+     track; × moves one into app/f1/cars/.deleted/. src/libf1.js; rembrandt.py's /f1/library, /f1/pic. -->
+<header class="top">
+  <div class="brand">
+    <span class="logo">REMBRANDT</span>
+    <span class="ver" title="Emile, the machine: CNCDM-001">v.1.3.3 · Emile</span>
+    <nav class="tabs" aria-label="Pages">
+      <a href="f1.html">F1</a>
+      <a href="genf1.html">GEN-F1</a>
+      <a href="libf1.html" class="on">LIB-F1</a>
+      <a href="library.html">Library</a>
+      <a href="prefs.html" class="gear" title="Preferences" aria-label="Preferences"></a>
+    </nav>
+    <script src="src/tabs.js"></script>   <!-- the row as Preferences have it (src/tabs.js) -->
+  </div>
+  <div class="top-mid"></div>
+  <div class="top-right"></div>
+</header>
+
+<main class="lib">
+  <section class="lib-grid" id="grid" aria-live="polite"></section>
+</main>
+
+<footer class="status">
+  <span id="hint">LIB-F1: F1's cars, GEN-F1's 🐾 APPROVE first. A click opens F1 — there drag a car from THE LIBRARY onto the track.</span>
+  <span id="count"></span>
+</footer>
+
+<script type="module" src="src/libf1.js"></script>
+</body>
+</html>

@@ -16,6 +16,23 @@ its generator GEN-V, `app/genv.html`; the canon: README, "GOGH: a dab, a dip, no
 
 The photos full size, off the owner's HEIC.
 
+## Wagons: gaps dab to dab in a column, the red GT at C16 (2026-11-29, Sunday morning)
+
+The same DRAG resumed at C16 (Jar 34) at 11:23, RUN 12 and GAP 0.3 as in every run of it (the journal). The owner: "a rather large distance between the dabs in one
+row … the distance BETWEEN the rows can stay. But we need to remove such large gaps of one dab after another. Now they are 'wagons' … they come out on the canvas
+with the same spacing as on the computer". The plan's dabs touch end to end (the card: 9248 of 9289 joins 0 mm); on the canvas a dab ends ≈ 2 mm short.
+
+| file | what it shows |
+|---|---|
+| `Screenshot 2026-11-29 at 11.30.33 AM.png` | GOGH's screen at 58 %, step 22481 of 61326, C16 in the cup, view Drag: the GT's front, the columns of round-ended stones. |
+| `Screenshot 2026-11-29 at 11.30.44 AM.png` | A crop of it close: the stones of a column one after another with a white gap between them — the wagons. |
+| `IMG_3733.jpg` | The one he took to show: C16's dark reds close, short fat dabs with the canvas white between them along the column and at their corners; at the left the earlier reds longer, nearly touching; the MARKS' grey ticks on the right. |
+| `IMG_3732.jpg` | The front from farther: the orange-reds' columns, the dark reds top right, the greys of a wheel, the olive and yellow of a headlight, the dashes of MARKS. |
+| `IMG_3734.jpg` | The left flank: the greys and blacks in short dabs far apart, a pink line on the bias, the blue, the reds' full mass on the right. |
+| `IMG_3735.jpg` | The headlight: the yellow (C1) in long joined strokes, the olives round it in dabs apart, a red and pink band below, the blacks' dabs in rows. |
+
+The photos full size, off the owner's HEIC.
+
 ## Hungry dabs: the red GT at C13 (2026-11-28, Saturday evening)
 
 `red-porsche-gt-race-car-2-70x100-4mm-19` on 70 × 100, the 4 mm nib, its DRAG from line 12 (C12) since 17:25, at C13 (Jar 24) by 21:00. The owner: "if a run goes

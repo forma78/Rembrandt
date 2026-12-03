@@ -39,9 +39,11 @@ import { seqOf, FORMG } from './formgplan.js';
 // test?"; Kuzya's "an enlarged headlight with a bit of the wing on 20 × 20"): for-LAB's crop in 1 and ½, columns 5 mm, every dab a stamp, two layers, preset
 // headlight-nib-20-v2 (the owner, 2026-11-23, the night: "make v.2 of the headlight … not changing the colours … we do not need so many shades for the test"; "no,
 // the other way, closer!"): his jars as he set them by 🔄, a line each, 13 jars; columns 4 mm apart
+// press-quarter-20, Press test 6, the ¼ (the owner, 2026-12-02: "let us try to make the stroke smaller still … a third kind for our metal 4 mm brush. ¼!"; of a
+// press test first: "OK. Let us do it so for now"): the ¼ as a tap, a way of 0.2, 1 and 2 mm, a block each, and the ½ and the 1 beside them (GOGH/generator/press6_quarter.py)
 // F1 · 1, the stroke (f1-stroke-40, run here 2026-12-01) on F1's own page since the same evening (f1plan.js, F1_LIB; the owner: "the next stage, the filling,
 // will break the navigation in GOGH. So I propose to make a separate tab F1 already")
-export const GOGH_LIB = ['headlight-nib-20-v2', 'headlight-nib-20', 'press-stamps-20', 'bear-led-30-3', 'bear-led-30-4', 'porsche-led-20-4', 'porsche-led-20-3', 'porsche-led-20-2', 'press-short-20', 'press-paints-20', 'press-lengths-20', 'orange-bear-20', 'orange-bear'];   // the library: a name here, its json and jpg in app/gogh/; this Mac's own pictures (gogh/local.json, gitignored) in front of it
+export const GOGH_LIB = ['press-quarter-20', 'headlight-nib-20-v2', 'headlight-nib-20', 'press-stamps-20', 'bear-led-30-3', 'bear-led-30-4', 'porsche-led-20-4', 'porsche-led-20-3', 'porsche-led-20-2', 'press-short-20', 'press-paints-20', 'press-lengths-20', 'orange-bear-20', 'orange-bear'];   // the library: a name here, its json and jpg in app/gogh/; this Mac's own pictures (gogh/local.json, gitignored) in front of it
 // mm, est.: aim, min, max — a dab's length (the owner: "drops of 2 cm"; IMG_3377's measure 13 … 17 mm off an 8 mm mark), the shortest a column's stretch is
 // cut into, the longest; crumb: a stretch of the picture shorter than this left bare; len: what a mm off `aim` costs, squared, in CIELAB ΔE² (a dab's
 // colour against the picture's, summed a mm); stagger: what a dab's end costs `near` mm from one in the column to its left, so the dabs lie as bricks,
@@ -75,11 +77,14 @@ export const acrossV = (pitch = GEN.pitch) => ACROSS_V[pitch] ?? GEN.across;
 // 60 × 60 and 70 × 100 too! Make such a zoom for the picture, from 0 to 20 mm"; "Scale, or call it as you like"; of "Margins · zoom": "yes, great"): mm off the field's every side, the picture
 // as large as the rest lets it, in the middle; a format's own
 export const MARGIN_UI = [0, 20, 1];
-export const marginOf = v => inRange(v ?? 0, MARGIN_UI);
+// GEN-F1's (the owner, 2026-12-02: "no need to scale [on F1], we have this function in GEN-V: MARGINS · ZOOM. Only now a bigger sweep, because the image area is
+// 20 × 20 up to 40 × 40 cm"): its 40 × 40 field 0 … 100 mm in on every side, the car 400 … 200 mm
+export const MARGIN_F1 = [0, 100, 1];
+export const marginOf = (v, ui = MARGIN_UI) => inRange(v ?? 0, ui);
 export const wholeV = (f, pitch = GEN.pitch) => !f.frame && f.w <= acrossV(pitch) && f.h <= GEN.along;
 // the field before the margins: the canvas as far as the brush reaches it, across Y its brush's; a new frame's GEN-F's, 30 mm in
 export const reachV = (f, pitch = GEN.pitch) => f.frame ? fieldOf(f) : { w: Math.min(f.w, acrossV(pitch)), h: Math.min(f.h, GEN.along) };
-export const fieldV = (f, pitch = GEN.pitch, margin = 0) => { const F = reachV(f, pitch), m = marginOf(margin); return { w: F.w - 2 * m, h: F.h - 2 * m }; };
+export const fieldV = (f, pitch = GEN.pitch, margin = 0, ui = MARGIN_UI) => { const F = reachV(f, pitch), m = marginOf(margin, ui); return { w: F.w - 2 * m, h: F.h - 2 * m }; };
 // The owner's four sliders (2026-11-22: "three sliders on the principle of ELBOW LIVE · BRUSH … Oh, I need a fourth"), mm, [min, max, step]:
 //   brush: the brush's width, GEN-V's — a picture's columns are its brush apart ("now always 5 mm, but I ordered new brushes, there is a 3 mm"); the 2 mm
 //        since the evening ("add a 2 mm button to GEN-V");
@@ -99,8 +104,8 @@ export const dabGapOf = (v, pitch = GEN.pitch) => inRange(v ?? dabOf(pitch).gap,
 export const brushOf = v => DAB_UI.brush.includes(+v) ? +v : NIB_MM;   // the nib, the brush on the machine, where none is kept, or the 2 mm's (off GEN-V since 2026-11-25)
 // genfplan.js's fitOf on a brush's columns: as large as the field lets it (GEN-V's, fieldV), its aspect kept, N columns `pitch` apart, R mm along, centred on
 // the canvas
-export function fitV(f, iw, ih, pitch = GEN.pitch, margin = 0) {
-  const F = fieldV(f, pitch, margin), N = Math.max(1, Math.floor(Math.min(F.w, F.h * iw / ih) / pitch)), R = Math.max(1, Math.min(F.h, Math.round(N * pitch * ih / iw)));
+export function fitV(f, iw, ih, pitch = GEN.pitch, margin = 0, ui = MARGIN_UI) {
+  const F = fieldV(f, pitch, margin, ui), N = Math.max(1, Math.floor(Math.min(F.w, F.h * iw / ih) / pitch)), R = Math.max(1, Math.min(F.h, Math.round(N * pitch * ih / iw)));
   return { N, R, pitch, left: (f.w - N * pitch) / 2, top: Math.round((f.h - R) / 2), field: F };
 }
 // a dab on the screen, GEN-V's Sketch and GOGH's Picture: its painted span `gap` shorter, a round-ended line `wide` mm across → the line's ends, top and bottom
@@ -256,10 +261,10 @@ export function sketchV(B, fit, f, K, o = {}) {
   const all = dabs.map(q => [xs(q.c), up(q.a), up(q.b)]), X = all.map(l => l[0]), Y = all.flatMap(l => [l[1], l[2]]);
   const raw = { id: o.id ?? 'gen-v', title: o.title ?? 'GEN-V sketch', sub: `sketch in dabs, ${f.w / 10} × ${f.h / 10}, the brush ${pitch} mm, ${K} colours asked (est.)`, w: f.w, h: f.h, pitch, columns: B.N, kind: 'dabs',
     dab: { aim: D.aim, min: D.min, max: D.max, brush: pitch, ...(D.seed ? { seed: D.seed, seedJ3: D.seedJ3 } : {}) }, ...(pitch === NIB_MM ? { nib: true, preset: { run: 0 } } : {}), box: all.length ? [Math.min(...X) - pitch / 2, Math.min(...Y), Math.max(...X) + pitch / 2, Math.max(...Y)] : [0, 0, 0, 0], jars };
-  const C = o.canon === false ? { pic: raw, out: [], kept: [] } : jarsByCanvas(raw, Math.max(f.w, f.h), dabLine);
+  const C = o.canon === false ? { pic: raw, out: [], kept: [] } : jarsByCanvas(raw, o.side ?? Math.max(f.w, f.h), dabLine);   // o.side: GEN-F1's, the car's field, not the canvas (2026-12-02)
   let n = 0;   // a jar that took another's dabs: its cells laid again, so its stacks and its order are its own
   const named = { ...C.pic, jars: C.pic.jars.map(({ took, ...j }) => ({ ...j, name: o.names ? j.name : `Colour ${++n}`, cells: cellsOf(j.cells.flatMap(c => c.legs)) })) };
-  const pic = D.seed ? halvesLate(named, D.seed, dabGapOf(undefined, pitch)) : named;
+  const pic = D.seed && o.halves !== false ? halvesLate(named, D.seed, dabGapOf(undefined, pitch)) : named;   // POST's none (the owner, 2026-12-02: no layer of ½ there, the horizontal bricks in its place)
   return { pic, raw, out: C.out, kept: C.kept, asked: K, made: jars.length, dabs: dabs.length, pal };
 }
 
@@ -364,10 +369,13 @@ export function legOfWay(p, q) {
   return ang ? [r2(cx), r2(cy + L / 2), r2(cy - L / 2), ang] : [r2(cx), r2(cy + L / 2), r2(cy - L / 2)];
 }
 // the list: FORM-G's (formgplan.js, seqOf) — every jar once, light to dark; a pass a jar, its cells as the picture has them, every leg a dab
-// o: { gap, run, trim } — the sliders'
+// o: { gap, run, trim } — the sliders'; o.shift: { x, y }, mm on the picture, every turned leg's way moved so on the machine alone — POST's brush 2, the angled
+// one, its tip off the nib's (the owner, 2026-12-02: "we will probably measure it on the car itself"); the card's dab (`own`) as it is
 export function passesV(pic, o = {}) {
+  const sx = +o.shift?.x || 0, sy = +o.shift?.y || 0;
   return seqOf(pic).map(j => {
-    const byCell = j.cells.map((c, i) => { const so = { ...o, seed: pic.dab?.seed, seedJ3: pic.dab?.seedJ3, allSeeds: !!j.seeds }, legs = c.legs.map(([x, a, b, ang]) => dabLeg(x, a, b, so, ang)), j3 = c.legs.map(([, a, b]) => dabJ3(a, b, so)); return { num: i + 1, k: legs.length, legs, own: c.legs, ...(j3.some(Boolean) ? { j3 } : {}), ...(j.stamp || pic.nib ? { stamp: true } : {}), line: [], over: 0, end: 0, mm: legs.reduce((t, l) => t + Math.hypot(l[1][0] - l[0][0], l[1][1] - l[0][1]), 0) }; });
+    // a jar's own seedJ3 first: Press test 6's ¼, a way of its own a block (2026-12-02)
+    const byCell = j.cells.map((c, i) => { const so = { ...o, seed: pic.dab?.seed, seedJ3: j.seedJ3 ?? pic.dab?.seedJ3, allSeeds: !!j.seeds }, legs = c.legs.map(([x, a, b, ang]) => ang && (sx || sy) ? dabLeg(x + sx, a + sy, b + sy, so, ang) : dabLeg(x, a, b, so, ang)), j3 = c.legs.map(([, a, b]) => dabJ3(a, b, so)); return { num: i + 1, k: legs.length, legs, own: c.legs, ...(j3.some(Boolean) ? { j3 } : {}), ...(j.stamp || pic.nib ? { stamp: true } : {}), line: [], over: 0, end: 0, mm: legs.reduce((t, l) => t + Math.hypot(l[1][0] - l[0][0], l[1][1] - l[0][1]), 0) }; });
     return { pencil: j.id, layer: j.layer, fill: 'dabs', cells: byCell.length, byCell, tracks: byCell.reduce((a, q) => a + q.k, 0), rows: 0, rays: 0, rubs: 1, idle: false, strokes: [], mm: byCell.reduce((a, q) => a + q.mm, 0) };
   });
 }
@@ -424,7 +432,7 @@ export function paintedOf(text, pic, o = {}) {
     let q; try { q = JSON.parse(l); } catch { continue; }
     if (start) {
       const from = Number.isInteger(q.from) ? q.from : 0;
-      run = tabs.includes(q.tab) && q.pass === 'drag' && q.settings?.pic === pic.id && !q.frame && !(o.since && String(q.at) <= o.since) && from < passes.length ? { from, list: runsOf(from) } : null;
+      run = tabs.includes(q.tab) && q.pass === 'drag' && q.post?.run !== 0 && q.settings?.pic === pic.id && !q.frame && !(o.since && String(q.at) <= o.since) && from < passes.length ? { from, list: runsOf(from) } : null;
       if (run) runs++;
       continue;
     }

@@ -65,5 +65,36 @@ class GenvApproveTest(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.cards, "local.json")))
 
 
+    def test_gen_f1_its_own_folder_its_own_path(self):
+        # GEN-F1's 🐾 (2026-12-02): its sketch and card where it says, the image under f1/cars/, the list's note F1's; a GEN-V sketch refused there
+        from rembrandt import F1_NOTE
+        b = body("ferrari-40x40-4mm-20", "ferrari · GEN-F1 · 40x40 · 4 mm · 20.json")
+        b["sketch"]["tool"] = "GEN-F1"
+        out = genv_approve(b, sketches=self.sk, cards=self.cards, tool="GEN-F1", img="f1/cars", note=F1_NOTE)
+        self.assertEqual(out["id"], "ferrari-40x40-4mm-20")
+        with open(os.path.join(self.cards, "ferrari-40x40-4mm-20.json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["image"], "f1/cars/ferrari-40x40-4mm-20.jpg")
+        with open(os.path.join(self.cards, "local.json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f), {"note": F1_NOTE, "ids": ["ferrari-40x40-4mm-20"]})
+        with self.assertRaises(ValueError):
+            genv_approve(body(), sketches=self.sk, cards=self.cards, tool="GEN-F1", img="f1/cars", note=F1_NOTE)
+
+    def test_gen_post_into_post(self):
+        # GEN-POST's 🐾 (2026-12-02, the night: "we have no LIB-POST at all yet"): its card into POST's folder, the image under post/, after the cards already there
+        from rembrandt import POST_NOTE
+        os.makedirs(self.cards, exist_ok=True)
+        with open(os.path.join(self.cards, "local.json"), "w", encoding="utf-8") as f:
+            json.dump({"ids": ["post-f1-test-30cm-4mm-10"]}, f)
+        b = body("post-f1-60x60-4mm-10", "f1 · GEN-POST · 60x60 · 44.8 cm · 4 mm · 10.json")
+        b["sketch"]["tool"] = "GEN-POST"
+        out = genv_approve(b, sketches=self.sk, cards=self.cards, tool="GEN-POST", img="post", note=POST_NOTE)
+        with open(os.path.join(self.cards, out["id"] + ".json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["image"], "post/post-f1-60x60-4mm-10.jpg")
+        with open(os.path.join(self.cards, "local.json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f), {"note": POST_NOTE, "ids": ["post-f1-60x60-4mm-10", "post-f1-test-30cm-4mm-10"]})
+        with self.assertRaises(ValueError):
+            genv_approve(body(), sketches=self.sk, cards=self.cards, tool="GEN-POST", img="post", note=POST_NOTE)
+
+
 if __name__ == "__main__":
     unittest.main()

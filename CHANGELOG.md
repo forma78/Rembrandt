@@ -5,6 +5,131 @@ Machine measurements stay in RUBENS: `../Rubens/CALIBRATION.md`.
 
 ## Unreleased
 
+- **POST's Drag: the stamp's contour drawn** (the owner, 2026-12-03, Screenshot 3.12.48 AM.png, the Drag view's ragged edge circled in blue: "will we make a contour for the
+  stamp? Exactly as a sausage … the only run when the brush drives in a semicircle, as an exception"): it was in the plan already — STAMP's first, its drops, then one drag
+  round it in arcs — but Drag drew the legs alone; now the grey's contour too, a sausage the nib wide along its arcs (`drawLegs`).
+
+- **GEN-POST: the stamp's stripes by choice** (the owner, 2026-12-03, of the creams dealt at random, then in turn: "that is interesting too. Maybe then they could be set by
+  choice: strictly in turn / random; and a choice too, two stripes of one colour or three. Only a separate panel is needed by LAYER 0 · THE STAMP … over LAYER 1 · VERTICAL";
+  asked, "both switches"): a row under Layer 0's lines in THE JARS — **Creams** In turn · Random, **Lines** 2 · 3 (a stripe down, up — or down, up, down), **In a row** 1 · 2 ·
+  3 stripes of one colour; kept in this browser, the stamp made again on both screens, the car as it is. `postplan.js`: `creamsOf`'s `order` and `run`, `stripeWidths` (any
+  stripe, what is over shared at both ends), the card's `post.stamp.stripes`.
+
+- **POST's stamp in arcs and stripes, twelve teeth, three creams, 🔄 on GEN-POST, the keys' names** (the owner, 2026-12-03, the night, POST/Screenshot 2026-12-03 at
+  2.24.18 AM.png — his green arcs — 2.32.52 AM.png and 2.50.49 AM.png: "the perforation must be arcs — exactly the contour. Emile can drive so. And the arcs a little bigger";
+  "would you not make 12, as mine? I took the svg as the model"; "I simply have more air at the edges"; "the stamp itself elegant and a little smaller than yours"; of its corners,
+  "unnatural four tips … move the sides apart without changing the distance between the arcs, as in the svg … it can probably be made 524, + 10 mm at every corner"; "three different
+  creams"; "I do not see 🔄 … the icon is much needed"; "STAMP VERTICAL HORIZONTAL, neater so"; of the fill drawn in rows on ▶ Play: "so I cannot make a sticky video for
+  Instagram … three lines from the top down, one shade of cream — down, up, down again. Not in rows, as now"):
+  - `postplan.js`: the teeth 42 mm apart, arcs r 14, a `corner` 10 mm more than half a tooth (a solid corner, half a mm more where the 4 mm columns want it), the frame 44:
+    60 × 60 12 × 12, 524 mm, 38 of air, its window 436; 40 × 40 7 × 7 (316), 70 × 100 12 × 19 (524 × 820). The stripes even about the middle (`stripeOf`: 2 … 3 … 2, or 4 … 3 … 4).
+    `contourOf` — the perforated edge 2 mm in, lines and true arcs (two halves a bite, so the machine never takes the long way), on 20 mm past its start; `contourDrops` — a
+    drop every 45 mm of it; the grey's jar carries it: its drops, then one drag round it, no dip, its arcs the machine's own (`postRunsOf`; idleplan.js's rows take a run's
+    `pieces`, onTheMove, no sweep). The fill: every column one leg top to bottom, in stripes of three — down, up, down — FORM-G's zones a stripe at a time, left to right;
+    the window's stripes in three creams strictly in turn, 1 2 3 1 2 3 … (`creamsOf`; a seeded deal for an hour, the owner: "I thought they would go in turn 🔴🟠🟤🔴🟠🟤 — no?"). The grey first, then the creams (`seqOf`: a stamp's jars in their own order).
+    The jars `postage`, not GOGH's `stamp` (a dab with no lift beyond: Press tests 5 and 6 had broken on it);
+  - GEN-POST: the contour on the screens and the card's jpg; **THE JARS' 🔄** on every row — his numbered jars (myJarsOf), a colour's both lines, the stamp's too, kept by its
+    own hex in this browser; POST: the keys **STAMP · VERTICAL · HORIZONTAL**, the contour on Picture and Paint.
+  Checked in headless Chrome on a test server (IMG_3882 on 60 × 60, before the corners): STAMP's contour one drag in 96 arcs, its drops first, the stripes down, up, down;
+  ≈ 4 h 30 min (est.). A picture approved before this (17 × 17, in rows) wants its 🐾 again.
+
+- **POST's stamp, GEN-POST's 60 × 60 and LIB-POST** (the owner, 2026-12-02, the night: "in GEN-POST the car is 40 × 40, and our canvas is 60 × 60 … let us add 60 × 60"; "the
+  stamp is a set of templates prepared in advance, for 40 × 40, 60 × 60 and 70 × 100 … I would not enlarge the ears, the perforation, but simply add them, as if postage stamps of
+  different sizes. One can start with 60 × 60"; "a grey frame and inside it the cream … everything in one pass, from the top down, the way of FORM-G"; asked: "drops, then the
+  snake", "the 4 mm nib"; "we have no LIB-POST at all yet"; of APPROVE's file: "it is not clear where it was written" — it was in Downloads):
+  - **`postplan.js`**: `stampOf` — the teeth one size, 32 mm apart, bites r 10, a 48 mm frame, as many teeth as the canvas (20 mm in) and the nib's reach let in: 40 × 40 11 × 11,
+    60 × 60 17 × 17 (544 mm, the window 448), 70 × 100 17 × 26; `stampLegs` — the nib's columns, the grey round the window, its bites bare, every bite cut alike, rows from bite to
+    bite of its sides so no column is broken; the cream in the window round the picture, 2 mm under its edge; `stampCells` — FORM-G's areas (`joinedCells`) a row at a time, top
+    down, 80 drops at most; `stampJars`, `fitWindow`, `stampCard`; `postPasses`, `postRunsOf` — the stamp FORM-G's run (its drops, then the snake and back), the picture GOGH's;
+  - **GEN-POST**: 40 × 40 and 60 × 60, the car in the stamp's window on its columns, Margins · zoom in it; the stamp flat on the screens; Layer 0's time; 🐾 APPROVE the picture in
+    its stamp into LIB-POST and POST (no more the test of three);
+  - **POST**: **RUN 0 · STAMP** (Layer 0, its own key), the stamp flat on Picture and Paint, its list's layers named; `post.html#pic=` from LIB-POST; the wand reads no RUN 0;
+  - **LIB-POST** (`libpost.html`, `src/libpost.js`) and **`rembrandt.py`**: POST `/genpost/approve` (the sketch into `POST/cars/`, the card into `app/post/`), GET `/post/library`,
+    DELETE `/post/pic/<id>` — nothing on the machine; **restart rembrandt.py** (not during a run). The top row LIB-POST after GEN-POST.
+  Checked in headless Chrome on a test server writing into the scratchpad: f1-1.jpg on 60 × 60, Margins 40 → a car 13.2 × 36.3 cm, 9 jars and the stamp's 2; 🐾 → LIB-POST →
+  POST → RUN 0: 2206 drops, 64 areas, one pause between the cream and the grey, ≈ 5 h 40 min (est.); RUN 1 · RUN 2 ≈ 2 h 40 min each (est.). Not run on the machine.
+
+- **POST and GEN-POST: a picture in two brushes crossed** (the owner, 2026-12-02: "since the canvas cannot be turned, the brush can be changed! IMG_3889, an angled
+  flat one, especially for strokes left to right"; "Layer 1 is the vertical strokes … then Layer 2 — I change the brush, we paint the horizontal strokes"; of Layer 2:
+  "it will repeat the photo fully, the same algorithm of generation as GEN-F1, only horizontal bricks"; of the ½: "the horizontal bricks take their place"; the first
+  test: "draw it three times on the 60 × 60 … first only vertical strokes … then only horizontal … then the car where they cross"; "the jars change only twice"; the
+  cars 30 cm, "all right … build it!"; `POST/README.md`):
+  - **`src/postplan.js`**: the picture turned a quarter clockwise (`turnImage`, `turnedBins`), GEN-F1's sketch on it in the upright sketch's own jars, its dabs turned
+    back (`legOfTurned`: legs `[x, a, b, 90]`, left to right) — `crossSketch`, Layer 1 upright, Layer 2 `late`, `of` its jar; the test of three on 60 × 60
+    (`threeOf`: left vertical only, middle horizontal only, right crossed, a jar a line a layer, a Layer 2 line its jar's ≈ Jar hint); a layer's lines (`layerRange`);
+  - **`genpost.html`**, `genv.js` with data-tab="genpost": GEN-F1's page, the sketch crossed, views Sketch · 1 · Vertical · 2 · Horizontal · Drag · Picture, both
+    layers' times; 🐾 APPROVE the test's card (no `/genpost/approve` in rembrandt.py yet — asked: the file to Downloads);
+  - **`post.html`**, `formg.js` with data-tab="post": GOGH's page, its library `app/post/` (local: f1.jpg is a stock photo), **RUN 1 · VERTICAL** and **RUN 2 ·
+    HORIZONTAL** in DRAG DABS's place, each DRAG of one layer's lines (`paintRun(from, to)`; the journal's `to` and `post`, so FROM THE BREAK runs a run's own
+    layer), **Brush 2 · offset** → ↑ ±5 mm on RUN 2's way alone, live by `/run/swap` (`passesV`'s `shift`); MARKS off at first; no B, no G;
+  - `goghplan.js`: `sketchV`'s `halves: false` (no ½ layer), `passesV`'s `shift`; the top row POST, GEN-POST after LIB-F1; GEN-V's jar list's separators full width.
+  Checked in headless Chrome on a test server: f1.jpg at Margins 50 → a car 11.2 × 29.8 cm, 10 jars, 636 upright and 697 across; the test card RUN 1 1272 dabs
+  (≈ 2 h 12 min), RUN 2 1394 (≈ 2 h 26 min), every RUN 2 dab along Y, left to right, the carriage against the elbow. Not run on the machine. The test's card
+  `post-f1-test-30cm-4mm-10` in `app/post/`, on this Mac alone. `POST/IMG_3888.jpg`, `IMG_3889.jpg` off the owner's HEIC.
+
+- **Canon: the canvas never turns** (the owner, 2026-12-02: "The canvas is always, absolutely, fixed on the table … We never build concepts that foresee
+  turning the canvas (it cannot be turned anyway: the table is 80 cm wide, a 70 × 100 picture will not fit)"): README's new section — laid once by TEST, no
+  plan turns it, a stroke it cannot lay one way solved by the tool; LOOM's halves turned 180° out.
+
+- **GEN-F1, LIB-F1 and the cars on F1** (the owner, 2026-12-02: "it is time to make GEN-F1 and the cars … the pictures for GEN-V are big and all go into LIB-V. We
+  will have LIB-F1 … one format 40 × 40 that shrinks to 20 × 20 … 10 to 30 colours are enough, so in GEN-F1 only two comparison pictures"; of my proposals — the
+  jars fixed, the canon by the car's size, the stock photo and a livery on this Mac alone — "yes, all right. Excellent"; of the placing: "just drag and drop … no
+  need to scale, we have this function in GEN-V: MARGINS · ZOOM. Only now a bigger sweep, the image area 20 × 20 up to 40 × 40"; "the car has its own Layer, it
+  is not tied to the racing track"; asked about rembrandt.py: "yes, add it"):
+  - **`genf1.html`**, GEN-V's page and `genv.js` with `data-tab="genf1"`: the 40 × 40 field alone, MARGINS · ZOOM 0 … 100 mm (the car 40 … 20 cm, `MARGIN_F1`),
+    the nib alone, two screens, colours 10 … 30, the canon of the jars by the car's field's long side (`sketchV`'s `side`), 🐾 APPROVE → LIB-F1;
+  - **`libf1.html`** (`src/libf1.js`): the cars as cards, newest first; a click opens F1; × into `app/f1/cars/.deleted/`;
+  - **`rembrandt.py`**: POST `/genf1/approve` (`genv_approve` with its own tool, folders and image path: the sketch into `F1/cars/`, the card into
+    `app/f1/cars/`), GET `/f1/library`, DELETE `/f1/pic/<id>`; nothing on the machine. **Restart rembrandt.py** (not during a run) — till then APPROVE downloads
+    the file, as GEN-V did before 🐾. `F1/cars/`, `app/f1/cars/` gitignored (a livery, others' photos);
+  - **F1**: the cars in THE LIBRARY after the track; a car dragged onto the track's canvas lies there, its box's middle where it fell, as GEN-F1 made it (never
+    scaled); V drags one, a double click takes it off, ⌘Z; the track the layer under (its drops and race first, a pause to dry), the cars their own layer, their
+    ½ Layer 2; a car's jar one line however many times it lies there (three cars alike: one jar in the cup). `S.track.cars`, in the journal with every run.
+  Checked in headless Chrome on a test server whose APPROVE writes into the scratchpad: the stock F1 car at Margins 50 → 30 cm, 20 colours → 13 jars, 668 dabs;
+  three of it on his track.
+
+- **Press test 6, the ¼** (the owner, 2026-12-02: "let us try to make the stroke smaller still … a third kind for our metal 4 mm brush. ¼!"; of a press test
+  first: "OK. Let us do it so for now. We will see"): `press-quarter-20`, first in GOGH's library — on a 20 × 20, the nib, one paint, every dab a stamp on a dip of
+  its own: blocks 1 · 2 · 3 the ¼ at a way of 0.2 (a tap), 1 and 2 mm (a jar's own `seedJ3`, `passesV`), each six lone, a patch end to end, a patch 6 mm apart;
+  block 4 the ½ and the 1 beside them. 150 dabs, ≈ 16 min (est.). `GOGH/generator/press6_quarter.py`. GEN-F1 takes the ¼ after its photo.
+
+- **F1: THE STAGES — the drops and the race a stage at a time** (the owner, 2026-12-02, the night, his track 40 mm wide, 1 of 2, the drops laid in 24 min
+  before the race: "we need to split the track somehow, so the paint does not dry … I do not make such long films on Instagram … 15–20 seconds is enough for
+  me"; of a stage a lane, a lap of the whole track: "fine, only let there be a choice: at least one lane one way, from the start to the finish. And the second
+  option — start, finish, start"). **RACE IN STAGES**, a key of its own under RACING MOVE, its **→ 1 lane · ⇄ 2 lanes** in the Racing move section — one run, stage after stage:
+  the stage's drops, a dip a drop, along its lanes the way the race goes, then at once its race over them, no dip, at Speed · race. His track: → 11 stages of
+  ≈ 1036 mm, ≈ 21 s each at 50 mm/s; ⇄ 6 of ≈ 2077 mm, ≈ 42 s; the whole run ≈ 30 min either way (est.). **RACING MOVE as before, never a dip**: the first
+  build put the stages on RACING MOVE itself, and at ⇄ it dipped for drops DRAG DABS had laid already (the owner, the same night: "something went off, Emile does
+  not race over the canvas but dips the brush in the jar again") — fixed within the hour, nothing painted. On Drag the stages' starts, their numbers. The
+  journal's pass `stages`. (The LCD's 1856 mm was the drops' paint, not the track: the race on it is ≈ 11.4 m.)
+  `f1plan.js` `stagesOf`, `dropLanesOf`; `formg.js` `stagesRun`. Checked in headless Chrome on a test server that sends nothing to the machine.
+
+- **Speed · brush and Travel · air up to 250 mm/s** on GOGH and F1 (the owner, 2026-12-01, the night: "can it not go faster? at least by 30 % … well, 250 mm/s
+  is better already"): the firmware's own ceiling since 2026-10-02, the page's 120 and 180 till then; no flash. A drop's 7.5 s (his DRAG of 21:58, 217 dips)
+  hardly shorter by it: at 250 mm/s² a 14 mm stroke peaks at ≈ 60 mm/s and a 30 mm hop at ≈ 90 (est.) — the dip and the arm the rest.
+
+- **F1: the drops — the race crushes them** (the owner, 2026-12-01, the late night, `F1/IMG_3867.jpg`, the race ploughing through the edges' blue drops: "it comes
+  out wonderfully exactly when it crushes the drops … let us try these drops all over the canvas, in every row … only 15 mm is too often, better a 10 mm drop,
+  then an empty run of 20 mm"; then "a checkerboard, not solid drops"). The dashes of the edges gone: drops 10 mm with 20 empty along the lanes, the next lane
+  of them half a step (15 mm) on, a checkerboard; the steps counted along the middle line, so it stays across the track round the turns; a drop nearer than
+  6 mm to another left out where a turn crowds them. THE TRACK's **Drops · all / 1 of 2 / 1 of 3**, the lanes carrying them about the middle one, and both
+  edges always ("you forgot the outer lines and the inner ones … so that on every pass drops come under the brush"); 1 of 3 at first, his of the three on the
+  screen ("this one I like"): on his track of 21:08, 302 drops, ≈ 34 min (all: 661, 1 h 15; est.). Tests.
+
+- **F1: the track drawn on the page; ALU's Tools; F1 · 1 off the library** (the owner, 2026-12-01, the night: "now we need to make a real track, the test can go.
+  The interface of the TOOLS panel, vertical on the left, as in ALU … I want to draw the track myself. The buttons stay, 4 mm distance, but the brush 5 mm …
+  The width I would set myself by a slider … a curved line in the middle, and on its sides passes grow, + 4 mm each side … easily 80 mm wide"). F1's
+  library the track he draws (`f1-track`, no file, his points in this browser and the journal): Tools on the left as ALU's — V the hand, a point dragged or
+  double-clicked away; P draws, a click a point, a drag a line; ⌫, ⌘Z, ⇧⌘Z, ×; W the wand. The middle line's corners rounded by arcs (ALU's spine); THE TRACK's
+  Width 16 … 112 mm by 8, 80 at first, and its canvas; a lane every 4 mm edge to edge; the dashes 15 / 15 along both edges, all down the picture; RACING MOVE
+  the lanes in a snake, fitted into lines and arcs (`fitPieces`). A corner tighter than half the width red: its inner lanes pinch. `src/f1plan.js`, tests.
+
+- **F1: RACING MOVE over the dashes; F1 · 1's preset RUN 16** (the owner, 2026-12-01, the evening, the race run to the end with a 5 mm rubber tip on hand-laid
+  asphalt, `F1/IMG_3860…3863.jpg`; of `IMG_3862.jpg`: "shall we spread them wider? Yes, so that the brush runs over the blue ones too. The 4 mm may stay"). 7 lanes
+  across the ribbon edge to edge, the outer two on its dash lines — 6.7 mm apart on 40 mm, ≈ 5976 mm (5 apart, 5 in from the edges, till then). F1 had opened
+  straight on F1 · 1 with GOGH's RUN +4, its blue dashes 20 mm: the card's preset now on the sliders once as F1 opens, and F1 · 1's preset RUN 16 ("yes, but by
+  default RUN 16 is better"; RUN 12 till then). The photos and the race's findings in `F1/README.md`.
+
 ## v.1.3.3 — 2026-12-01 · F1: a racing track and RACING MOVE
 
 - **v.1.3.3** (the owner, 2026-12-01: "yes, it can be pushed as v.1.3.3, with a couple of words about F1"). The version on every tab.

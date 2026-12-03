@@ -16,6 +16,9 @@
   },
   "hand": {
     "on": true,
-    "dip": 14
+    "dip": 14,
+    "swing": 190,
+    "elbow": 180,
+    "dwell": 0.2
   }
 }

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800mm" height="600mm" viewBox="0 0 800 600">
+  <title>POST · stamp · abstract · 80 x 60</title>
+  <desc>Layer 1: bare canvas, the grey stamp with its perforation, the cream ground in the window. Layer 2: vertical stripes, then long wedges up and down, colours stepping by neighbours in hue; where the window is cream the ground shows. Units mm. Colours placeholders (est.).</desc>
+  <defs>
+    <clipPath id="window"><rect x="85" y="90" width="630" height="420"/></clipPath>
+  </defs>
+  <g id="layer1" data-layer="1" data-note="static frame, the same on every POST canvas of this size">
+    <rect id="canvas" x="0" y="0" width="800" height="600" fill="#FBFAF6" data-paint="none"/>
+    <path id="stamp" d="M40,45 L46,45 A9,9 0 0 0 64,45 L76,45 A9,9 0 0 0 94,45 L106,45 A9,9 0 0 0 124,45 L136,45 A9,9 0 0 0 154,45 L166,45 A9,9 0 0 0 184,45 L196,45 A9,9 0 0 0 214,45 L226,45 A9,9 0 0 0 244,45 L256,45 A9,9 0 0 0 274,45 L286,45 A9,9 0 0 0 304,45 L316,45 A9,9 0 0 0 334,45 L346,45 A9,9 0 0 0 364,45 L376,45 A9,9 0 0 0 394,45 L406,45 A9,9 0 0 0 424,45 L436,45 A9,9 0 0 0 454,45 L466,45 A9,9 0 0 0 484,45 L496,45 A9,9 0 0 0 514,45 L526,45 A9,9 0 0 0 544,45 L556,45 A9,9 0 0 0 574,45 L586,45 A9,9 0 0 0 604,45 L616,45 A9,9 0 0 0 634,45 L646,45 A9,9 0 0 0 664,45 L676,45 A9,9 0 0 0 694,45 L706,45 A9,9 0 0 0 724,45 L736,45 A9,9 0 0 0 754,45 L760,45 L760,51 A9,9 0 0 0 760,69 L760,81 A9,9 0 0 0 760,99 L760,111 A9,9 0 0 0 760,129 L760,141 A9,9 0 0 0 760,159 L760,171 A9,9 0 0 0 760,189 L760,201 A9,9 0 0 0 760,219 L760,231 A9,9 0 0 0 760,249 L760,261 A9,9 0 0 0 760,279 L760,291 A9,9 0 0 0 760,309 L760,321 A9,9 0 0 0 760,339 L760,351 A9,9 0 0 0 760,369 L760,381 A9,9 0 0 0 760,399 L760,411 A9,9 0 0 0 760,429 L760,441 A9,9 0 0 0 760,459 L760,471 A9,9 0 0 0 760,489 L760,501 A9,9 0 0 0 760,519 L760,531 A9,9 0 0 0 760,549 L760,555 L754,555 A9,9 0 0 0 736,555 L724,555 A9,9 0 0 0 706,555 L694,555 A9,9 0 0 0 676,555 L664,555 A9,9 0 0 0 646,555 L634,555 A9,9 0 0 0 616,555 L604,555 A9,9 0 0 0 586,555 L574,555 A9,9 0 0 0 556,555 L544,555 A9,9 0 0 0 526,555 L514,555 A9,9 0 0 0 496,555 L484,555 A9,9 0 0 0 466,555 L454,555 A9,9 0 0 0 436,555 L424,555 A9,9 0 0 0 406,555 L394,555 A9,9 0 0 0 376,555 L364,555 A9,9 0 0 0 346,555 L334,555 A9,9 0 0 0 316,555 L304,555 A9,9 0 0 0 286,555 L274,555 A9,9 0 0 0 256,555 L244,555 A9,9 0 0 0 226,555 L214,555 A9,9 0 0 0 196,555 L184,555 A9,9 0 0 0 166,555 L154,555 A9,9 0 0 0 136,555 L124,555 A9,9 0 0 0 106,555 L94,555 A9,9 0 0 0 76,555 L64,555 A9,9 0 0 0 46,555 L40,555 L40,549 A9,9 0 0 0 40,531 L40,519 A9,9 0 0 0 40,501 L40,489 A9,9 0 0 0 40,471 L40,459 A9,9 0 0 0 40,441 L40,429 A9,9 0 0 0 40,411 L40,399 A9,9 0 0 0 40,381 L40,369 A9,9 0 0 0 40,351 L40,339 A9,9 0 0 0 40,321 L40,309 A9,9 0 0 0 40,291 L40,279 A9,9 0 0 0 40,261 L40,249 A9,9 0 0 0 40,231 L40,219 A9,9 0 0 0 40,201 L40,189 A9,9 0 0 0 40,171 L40,159 A9,9 0 0 0 40,141 L40,129 A9,9 0 0 0 40,111 L40,99 A9,9 0 0 0 40,81 L40,69 A9,9 0 0 0 40,51 Z" fill="#A6AAAD" data-perf-pitch="30 x 30" data-perf-radius="9"/>
+    <rect id="ground" x="85" y="90" width="630" height="420" fill="#EFE6D2"/>
+  </g>
+  <g id="layer2" data-layer="2" clip-path="url(#window)">
+    <rect x="85" y="90" width="11.59" height="420" fill="#E6D3B3"/>
+    <rect x="106.8" y="90" width="14.21" height="420" fill="#EDBE9C"/>
+    <rect x="130.58" y="90" width="13.29" height="420" fill="#E6D3B3"/>
+    <rect x="155.8" y="90" width="9.46" height="420" fill="#EDBE9C"/>
+    <rect x="178.32" y="90" width="9.3" height="420" fill="#EDBE9C"/>
+    <rect x="200.09" y="90" width="9.56" height="420" fill="#E8A596"/>
+    <rect x="219.37" y="90" width="12.4" height="420" fill="#EDBE9C"/>
+    <rect x="247.39" y="90" width="9.99" height="420" fill="#E8A596"/>
+    <rect x="268.16" y="90" width="5.84" height="420" fill="#E8A596"/>
+    <polygon points="274,90 274,510 307.16,90" fill="#E8A596"/>
+    <polygon points="274,510 307.16,90 301.23,510" fill="#D4919A"/>
+    <polygon points="301.23,510 331.51,90 334.85,510" fill="#D4919A"/>
+    <polygon points="331.51,90 334.85,510 350.26,90" fill="#E8A596"/>
+    <polygon points="350.26,90 366.59,510 372.89,90" fill="#D4919A"/>
+    <polygon points="366.59,510 372.89,90 386.9,510" fill="#B892A8"/>
+    <polygon points="386.9,510 392.77,90 409.83,510" fill="#B892A8"/>
+    <polygon points="392.77,90 409.83,510 423.83,90" fill="#D4919A"/>
+    <polygon points="423.83,90 430.72,510 451.14,90" fill="#D4919A"/>
+    <polygon points="430.72,510 451.14,90 458.95,510" fill="#9B97B4"/>
+    <polygon points="458.95,510 475.1,90 485.71,510" fill="#9B97B4"/>
+    <polygon points="475.1,90 485.71,510 494.1,90" fill="#B892A8"/>
+    <polygon points="494.1,90 504.66,510 515.4,90" fill="#B892A8"/>
+    <polygon points="504.66,510 515.4,90 533.55,510" fill="#9B97B4"/>
+    <polygon points="533.55,510 540.24,90 556.58,510" fill="#8A9DB6"/>
+    <polygon points="540.24,90 556.58,510 567.61,90" fill="#9B97B4"/>
+    <polygon points="567.61,90 581.83,510 590.4,90" fill="#9B97B4"/>
+    <polygon points="581.83,510 590.4,90 612.54,510" fill="#8A9DB6"/>
+    <polygon points="612.54,510 619.59,90 634.44,510" fill="#8A9DB6"/>
+    <polygon points="619.59,90 634.44,510 646.78,90" fill="#8A9DB6"/>
+    <polygon points="646.78,90 660.85,510 678.78,90" fill="#8A9DB6"/>
+    <polygon points="660.85,510 678.78,90 690.52,510" fill="#7489A6"/>
+    <polygon points="690.52,510 701.39,90 715,510" fill="#7489A6"/>
+    <polygon points="701.39,90 715,510 715,90" fill="#8A9DB6"/>
+  </g>
+</svg>
